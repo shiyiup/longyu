@@ -1,5 +1,11 @@
 # 版本变更日志
 
+## [0.1.23] - 2026-12-03 21:49
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. 将 [README.md](README.md) 中的线上访问入口更新为正式独立主域名 `https://www.longyu.icu/`。
+  2. 新增 [public/CNAME](public/CNAME)（内容为 `www.longyu.icu`），确保后续每次 GitHub Actions 自动构建发布均稳固保持独立域名绑定。
+
 ## [0.1.22] - 2026-12-03 21:24
 - **变更人**：UIUX-Xuyl
 - **变更内容**：

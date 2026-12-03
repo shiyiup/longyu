@@ -1,7 +1,7 @@
 {
   "name": "longyu-order-atelier",
   "private": true,
-  "version": "0.1.22",
+  "version": "0.1.23",
   "type": "module",
   "description": "龙御 LongYu · 秩序工坊 — 视觉交互实践者与 AI 编程创造者的可把玩个人站",
   "scripts": {
