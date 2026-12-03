@@ -1,0 +1,55 @@
+# 龙御（LongYu）个人站自动构建并发布至 GitHub Pages
+name: 部署龙御个人站至 GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Node.js 运行环境
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 安装前端依赖
+        run: npm ci
+
+      - name: 静态类型检查与生产打包
+        run: npm run build
+
+      - name: 配置 GitHub Pages 环境
+        uses: actions/configure-pages@v5
+
+      - name: 上传构建产物 dist
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: 发布至 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

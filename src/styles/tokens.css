@@ -1,0 +1,153 @@
+/**
+ * 龙御（LongYu）秩序工坊 —— 四套视觉主题令牌与全局排印韵律变量
+ */
+
+:root {
+  /* 默认模态 01：瑞士秩序（特种棉纸 × 包豪斯精密刻度） */
+  --bg-desk: #f2efe9;
+  --bg-panel: #eae5dc;
+  --bg-card: #faf8f3;
+  --bg-deck: #e2dcd1;
+  --bg-screen: #171816;
+  --ink-primary: #181816;
+  --ink-secondary: #5a5750;
+  --ink-muted: #8a867c;
+  --ink-on-screen: #f2efe9;
+  --accent-red: #e53e24;
+  --accent-blue: #1a4bff;
+  --accent-amber: #d49017;
+  --on-accent: #ffffff;
+  --surface-glass: rgba(250, 248, 243, 0.82);
+  --surface-stage: #e9e4da;
+  --border-strong: #181816;
+  --border-subtle: rgba(24, 24, 22, 0.16);
+  --grid-line: rgba(24, 24, 22, 0.08);
+  --shadow-card: 0 14px 32px rgba(24, 24, 22, 0.14), 0 2px 6px rgba(24, 24, 22, 0.08);
+  --shadow-lifted: 0 28px 54px rgba(24, 24, 22, 0.24), 0 6px 14px rgba(24, 24, 22, 0.12);
+
+  /* 由底部“韵律推子”实时操控的动态设计令牌 */
+  --rhythm-radius: 6px;
+  --rhythm-tracking: 0.02em;
+  --rhythm-grid-alpha: 1;
+  --topbar-height: 66px;
+
+  /* 字体族定义：中英文混排分离——英文/数字保留原工业无衬线与等宽字形，中文统一使用清晰黑体栈 */
+  --font-sans: 'Space Grotesk', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-serif: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+  --font-mono: 'IBM Plex Mono', 'Space Grotesk', Consolas, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+/* 模态 02：暗房蓝图（工程晒图 × 暗室荧光校准） */
+[data-theme='blueprint'] {
+  --bg-desk: #0d1b34;
+  --bg-panel: #122444;
+  --bg-card: #152b52;
+  --bg-deck: #091428;
+  --bg-screen: #060d1a;
+  --ink-primary: #eaf2ff;
+  --ink-secondary: #9fb7de;
+  --ink-muted: #6582b0;
+  --ink-on-screen: #7ce8ff;
+  --accent-red: #ff5b45;
+  --accent-blue: #46c8ff;
+  --accent-amber: #ffbe3b;
+  --on-accent: #ffffff;
+  --surface-glass: rgba(13, 27, 52, 0.84);
+  --surface-stage: #0a162c;
+  --border-strong: rgba(186, 218, 255, 0.72);
+  --border-subtle: rgba(145, 193, 255, 0.22);
+  --grid-line: rgba(102, 184, 255, 0.14);
+  --shadow-card: 0 18px 38px rgba(0, 8, 24, 0.55);
+  --shadow-lifted: 0 30px 60px rgba(0, 6, 20, 0.75);
+}
+
+/* 模态 03：实验套色（复古米黄 × 荧品红 × 电光青海报叠印） */
+[data-theme='overprint'] {
+  --bg-desk: #f7f0cf;
+  --bg-panel: #efe5b8;
+  --bg-card: #fffbe6;
+  --bg-deck: #e7daa0;
+  --bg-screen: #121210;
+  --ink-primary: #111111;
+  --ink-secondary: #3c3a32;
+  --ink-muted: #726d5a;
+  --ink-on-screen: #ffe866;
+  --accent-red: #e6005a;
+  --accent-blue: #008fd5;
+  --accent-amber: #ff7a00;
+  --on-accent: #ffffff;
+  --surface-glass: rgba(255, 251, 230, 0.88);
+  --surface-stage: #efe4b3;
+  --border-strong: #111111;
+  --border-subtle: rgba(17, 17, 17, 0.22);
+  --grid-line: rgba(230, 0, 90, 0.11);
+  --shadow-card: 8px 8px 0px #111111;
+  --shadow-lifted: 14px 14px 0px #e6005a;
+}
+
+/* 模态 04：极简骨架（纯净石膏白 × 建筑线框剖面） */
+[data-theme='wireframe'] {
+  --bg-desk: #fbfbfa;
+  --bg-panel: #f4f4f2;
+  --bg-card: #ffffff;
+  --bg-deck: #efefec;
+  --bg-screen: #1f1f1d;
+  --ink-primary: #1f1f1d;
+  --ink-secondary: #5e5e59;
+  --ink-muted: #919189;
+  --ink-on-screen: #f4f4f2;
+  --accent-red: #d92b2b;
+  --accent-blue: #222222;
+  --accent-amber: #70706a;
+  --on-accent: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.88);
+  --surface-stage: #f2f2ef;
+  --border-strong: #222222;
+  --border-subtle: rgba(34, 34, 34, 0.18);
+  --grid-line: rgba(34, 34, 34, 0.08);
+  --shadow-card: 0 2px 0 rgba(34, 34, 34, 0.08);
+  --shadow-lifted: 0 12px 24px rgba(34, 34, 34, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  background: var(--bg-desk);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  letter-spacing: var(--rhythm-tracking);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* 特种棉纸颗粒滤镜纹理叠加 */
+.paper-grain-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  opacity: 0.045;
+  background-image: radial-gradient(var(--ink-primary) 0.75px, transparent 0.75px);
+  background-size: 6px 6px;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: var(--accent-red);
+  color: #ffffff;
+}

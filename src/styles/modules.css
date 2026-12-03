@@ -1,0 +1,1839 @@
+/**
+ * 龙御（LongYu）秩序工坊 —— 专项扩展模块样式表
+ * 包含：
+ *   1. 管理平衡仪：四色 LED 资源预算荷载仪表盘 & 像素级精准对齐垂直推子
+ *   2. 活字印票台：实体金属热敏出纸机头、上下易撕小圆孔洞与真实撕断脱落动效
+ *   3. AI 工作流实验舱：工具架、反模板提示词拼装器与实战设计笔记阅览室
+ *   4. 不起眼角落的个人经历档案印记与侧滑履历抽屉
+ */
+
+/* =========================================================
+   1. 管理平衡仪：四色 LED 总资源预算荷载仪表 + 像素级精准推子
+   ========================================================= */
+.budget-telemetry-panel {
+  padding: 14px 16px;
+  background: var(--bg-screen);
+  color: var(--ink-on-screen);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--rhythm-radius);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.42);
+}
+
+.budget-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.budget-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.budget-title-group .chassis-label {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.budget-state-pill {
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(35, 209, 139, 0.16);
+  color: #4bf0a9;
+  border: 1px solid rgba(75, 240, 169, 0.35);
+}
+
+.budget-state-pill.is-saturated {
+  background: rgba(255, 77, 61, 0.2);
+  color: #ff8073;
+  border-color: rgba(255, 77, 61, 0.5);
+}
+
+.budget-digits {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-family: var(--font-mono);
+}
+
+.budget-digits strong {
+  font-size: 22px;
+  color: #ffffff;
+}
+
+.budget-digits span {
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.budget-digits em {
+  margin-left: 6px;
+  font-style: normal;
+  font-size: 11px;
+  color: #7ce8ff;
+}
+
+/* 四色实时构成能量条 */
+.budget-composition-bar {
+  margin-top: 12px;
+  height: 10px;
+  width: 100%;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+  padding: 1px;
+}
+
+.budget-comp-seg {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 24 格工业 VU LED 电平刻度条 */
+.budget-vu-strip {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  gap: 3px;
+}
+
+.vu-cell {
+  height: 8px;
+  border-radius: 1.5px;
+  background: rgba(255, 255, 255, 0.1);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vu-cell.zone-green.is-lit {
+  background: #23d18b;
+  box-shadow: 0 0 6px rgba(35, 209, 139, 0.55);
+}
+
+.vu-cell.zone-amber.is-lit {
+  background: #ffbe3b;
+  box-shadow: 0 0 6px rgba(255, 190, 59, 0.55);
+}
+
+.vu-cell.zone-red.is-lit {
+  background: #ff4d3d;
+  box-shadow: 0 0 8px rgba(255, 77, 61, 0.75);
+}
+
+.budget-legend-row {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.budget-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.budget-legend-item i {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+}
+
+/* 像素级精准垂直推子 */
+.pf-rail-host {
+  position: relative;
+  width: 58px;
+  height: 184px;
+  padding: 12px 0;
+  cursor: ns-resize;
+  user-select: none;
+  touch-action: none;
+  outline: none;
+}
+
+.pf-rail-host:focus-visible .pf-cap {
+  box-shadow: 0 0 0 3px var(--accent-blue), 0 4px 10px rgba(0, 0, 0, 0.32);
+}
+
+.pf-inner-rail {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* 左右对称刻度线，完全共享 pf-inner-rail 0%~100% 坐标系 */
+.pf-tick {
+  position: absolute;
+  height: 1.5px;
+  transform: translateY(50%);
+  pointer-events: none;
+}
+
+.pf-tick-major {
+  width: 12px;
+  background: var(--ink-muted);
+}
+
+.pf-tick-minor {
+  width: 7px;
+  background: var(--border-subtle);
+}
+
+.pf-left {
+  left: 2px;
+}
+
+.pf-right {
+  right: 2px;
+}
+
+/* 正中央绝对对齐的内凹金属滑槽 */
+.pf-groove {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  transform: translateX(-50%);
+  border-radius: 99px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pf-groove-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 99px;
+  transition: height 0.08s linear;
+}
+
+/* 实体调音台推子帽：中心水平刻线精确落于 bottom: percent% */
+.pf-cap {
+  position: absolute;
+  left: 50%;
+  width: 30px;
+  height: 18px;
+  transform: translate(-50%, 50%);
+  border-radius: 3px;
+  border: 1.5px solid var(--border-strong);
+  background: linear-gradient(180deg, #3c3c38 0%, #1c1c1a 48%, #2e2e2a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 4px 10px rgba(0, 0, 0, 0.3);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: bottom 0.08s linear;
+}
+
+.pf-cap-line {
+  width: 20px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+/* =========================================================
+   2. 活字印票台：实体热敏出纸机头、易撕小孔洞与撕票物理动画
+   ========================================================= */
+.printer-head-housing {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  max-width: 406px;
+  padding: 12px 16px 10px;
+  border: 2px solid var(--border-strong);
+  border-radius: calc(var(--rhythm-radius) + 4px);
+  background: linear-gradient(180deg, #2b2d2a 0%, #161715 100%);
+  color: #f2efe9;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 24px rgba(0, 0, 0, 0.24);
+}
+
+.printer-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.printer-head-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.printer-head-tag {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #b7b3a8;
+}
+
+.slot-led.is-busy {
+  background: #ffbe3b;
+  box-shadow: 0 0 10px #ffbe3b;
+}
+
+/* 深凹实体出纸狭缝与金属锯齿撕纸刀口 */
+.printer-paper-slit {
+  position: relative;
+  margin-top: 10px;
+  height: 11px;
+  border-radius: 99px;
+  background: #060707;
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+
+.printer-tear-blade {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 4px;
+  opacity: 0.72;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #8c929c 0px,
+    #8c929c 3px,
+    transparent 3px,
+    transparent 6px
+  );
+}
+
+/* 出纸通道：顶部存根纸尾底边半圆孔与下方票体顶边半圆孔咬合成完整圆孔，中轴虚线供小剪刀滑行裁切 */
+.ticket-chute {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  max-width: 374px;
+  margin-top: -21px;
+  padding: 0 0 8px;
+  overflow: visible;
+}
+
+.ticket-chute.is-clip-feed {
+  overflow: hidden;
+}
+
+.ticket-stub-wrap {
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.08));
+}
+
+/* 咬合在热敏出纸缝里的存根纸尾：底边挖出一排精准半圆缺口（与下方票体顶边半圆合为完整圆孔） */
+.ticket-stub-top {
+  position: relative;
+  height: 30px;
+  padding: 6px 14px 8px;
+  background: linear-gradient(180deg, #d8d2c5 0%, #f6f3eb 62%);
+  color: #726e64;
+  border-left: 1.5px solid #181816;
+  border-right: 1.5px solid #181816;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  box-shadow: inset 0 6px 8px rgba(0, 0, 0, 0.16);
+  transition: color 0.16s ease;
+  -webkit-mask-image: radial-gradient(circle 5.5px at 11px 100%, transparent 96%, #000 100%);
+  mask-image: radial-gradient(circle 5.5px at 11px 100%, transparent 96%, #000 100%);
+  -webkit-mask-size: 22px 100%;
+  mask-size: 22px 100%;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+}
+
+.ticket-stub-top.is-pulling {
+  color: #1a4bff;
+  font-weight: 700;
+}
+
+.ticket-stub-top.is-ready {
+  color: #e53e24;
+  font-weight: 800;
+}
+
+/* 贯穿上下半圆孔正中央的虚线裁切滑轨 + 从左滑至最右的小剪刀 */
+.ticket-cut-rail {
+  position: relative;
+  z-index: 8;
+  height: 0;
+  width: 100%;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.ticket-cut-rail.is-hidden {
+  opacity: 0;
+}
+
+.cut-rail-dashed {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 0;
+  border-top: 1.5px dashed rgba(24, 24, 22, 0.34);
+}
+
+.cut-rail-progress {
+  position: absolute;
+  left: 0;
+  top: -0.5px;
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    #e53e24 0px,
+    #e53e24 5px,
+    transparent 5px,
+    transparent 9px
+  );
+  transition: width 0.28s ease;
+}
+
+.cut-rail-scissors {
+  position: absolute;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #faf8f3;
+  border: 1.5px solid #181816;
+  color: #181816;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+  transition: left 0.28s ease, background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+/* 点击下载按钮时：小剪刀在 420ms 内沿孔洞虚线从最左平滑滑至最右 */
+.ticket-cut-rail.is-auto-cutting .cut-rail-progress {
+  transition: width 0.42s cubic-bezier(0.24, 0.08, 0.22, 1);
+}
+
+.ticket-cut-rail.is-auto-cutting .cut-rail-scissors {
+  background: #e53e24;
+  border-color: #e53e24;
+  color: #ffffff;
+  transition: left 0.42s cubic-bezier(0.24, 0.08, 0.22, 1);
+}
+
+/* 手撕按住拖拽时：小剪刀零延迟实时随手势从左滑向右 */
+.ticket-cut-rail.is-manual-cutting .cut-rail-progress,
+.ticket-cut-rail.is-manual-cutting .cut-rail-scissors {
+  transition: none;
+}
+
+.ticket-cut-rail.is-manual-cutting .cut-rail-scissors,
+.ticket-cut-rail.is-ready .cut-rail-scissors {
+  background: #e53e24;
+  border-color: #e53e24;
+  color: #ffffff;
+}
+
+/* 票体阴影与物理位移外包层：让上下半圆齿孔镂空边缘自然投射真实阴影 */
+.ticket-drop-wrapper {
+  position: relative;
+  z-index: 3;
+  transform-origin: left top;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.16));
+  transition: transform 0.34s cubic-bezier(0.22, 1.35, 0.36, 1), filter 0.2s ease;
+}
+
+.ticket-drop-wrapper.is-hand-pulling {
+  cursor: grabbing;
+  transition: none;
+  filter: drop-shadow(10px 24px 36px rgba(0, 0, 0, 0.24));
+}
+
+.ticket-drop-wrapper.is-tear-ready {
+  filter: drop-shadow(14px 28px 40px rgba(229, 62, 36, 0.24));
+}
+
+/* 热敏纪念票本体：上下边缘对称透明半圆齿孔（顶边与存根咬合，底边为已撕开的半圆齿孔边） */
+.thermal-ticket {
+  position: relative;
+  background: #f6f3eb;
+  color: #181816;
+  border-left: 1.5px solid #181816;
+  border-right: 1.5px solid #181816;
+  -webkit-mask-image:
+    radial-gradient(circle 5.5px at 11px 0, transparent 96%, #000 100%),
+    radial-gradient(circle 5.5px at 11px 100%, transparent 96%, #000 100%);
+  mask-image:
+    radial-gradient(circle 5.5px at 11px 0, transparent 96%, #000 100%),
+    radial-gradient(circle 5.5px at 11px 100%, transparent 96%, #000 100%);
+  -webkit-mask-size: 22px 100%, 22px 100%;
+  mask-size: 22px 100%, 22px 100%;
+  -webkit-mask-position: 0 0, 0 0;
+  mask-position: 0 0, 0 0;
+  -webkit-mask-repeat: repeat-x, repeat-x;
+  mask-repeat: repeat-x, repeat-x;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.ticket-inner-content {
+  position: relative;
+  padding: 20px 20px 22px;
+}
+
+/* 悬停或拉扯时轻盈浮现的手撕提示浮标（不遮挡票面内容与顶部小剪刀） */
+.ticket-pull-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(24, 24, 22, 0.88);
+  color: #f6f3eb;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  transition: opacity 0.18s ease, transform 0.18s ease, background-color 0.16s ease;
+}
+
+.ticket-drop-wrapper:hover .ticket-pull-badge,
+.ticket-drop-wrapper.is-hand-pulling .ticket-pull-badge {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.ticket-drop-wrapper.is-tear-ready .ticket-pull-badge {
+  background: #e53e24;
+  color: #ffffff;
+}
+
+.ticket-drop-wrapper.is-printing {
+  cursor: default;
+  animation: thermal-feed-smooth 0.74s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ticket-drop-wrapper.is-cutting {
+  cursor: default;
+  pointer-events: none;
+}
+
+@keyframes thermal-feed-smooth {
+  0% {
+    transform: translateY(-76%);
+    opacity: 0.3;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* 剪刀滑抵最右后触发的“沿半圆齿孔斜向撕扯脱落”物理动画 */
+.ticket-drop-wrapper.is-tearing {
+  cursor: default;
+  pointer-events: none;
+  animation: ticket-tear-off 0.72s cubic-bezier(0.28, 0.08, 0.35, 1) forwards;
+}
+
+@keyframes ticket-tear-off {
+  0% {
+    transform: translate3d(var(--tear-start-x, 0px), var(--tear-start-y, 0px), 0)
+      rotate(var(--tear-start-rot, 0deg));
+    opacity: 1;
+  }
+  28% {
+    transform: translate3d(
+        calc(var(--tear-start-x, 0px) + 8px),
+        calc(var(--tear-start-y, 0px) + 14px),
+        0
+      )
+      rotate(calc(var(--tear-start-rot, 0deg) - 2.4deg));
+    opacity: 1;
+  }
+  60% {
+    transform: translate3d(
+        calc(var(--tear-start-x, 0px) + 24px),
+        calc(var(--tear-start-y, 0px) + 46px),
+        0
+      )
+      rotate(calc(var(--tear-start-rot, 0deg) - 5.8deg));
+    opacity: 0.94;
+  }
+  100% {
+    transform: translate3d(
+        calc(var(--tear-start-x, 0px) + 48px),
+        calc(var(--tear-start-y, 0px) + 128px),
+        0
+      )
+      rotate(calc(var(--tear-start-rot, 0deg) - 9.5deg));
+    opacity: 0;
+  }
+}
+
+.ticket-status-tip {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-blue);
+  font-weight: 600;
+}
+
+/* =========================================================
+   3. 工位 04：AI 工具箱与设计编程实战笔记
+   ========================================================= */
+.ai-hub-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.hub-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.hub-panel-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+}
+
+.hub-panel-head span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.ai-tool-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.ai-tool-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--rhythm-radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-card);
+}
+
+.tool-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.tool-code {
+  color: var(--accent-blue);
+  font-weight: 700;
+}
+
+.tool-status {
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--bg-panel);
+  color: var(--ink-secondary);
+}
+
+.ai-tool-card h3 {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.ai-tool-card p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.tool-stack-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tool-tag {
+  font-size: 10px;
+  padding: 2px 7px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  background: var(--bg-desk);
+}
+
+.tool-snippet-box {
+  margin-top: auto;
+  padding: 9px 10px;
+  background: var(--bg-screen);
+  color: var(--ink-on-screen);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tool-snippet-box code {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+  opacity: 0.88;
+}
+
+.btn-copy-snippet {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 3px;
+  background: transparent;
+  color: #7ce8ff;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 可把玩的反模板提示词拼装台 */
+.prompt-mixer-box {
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--bg-panel);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--rhythm-radius);
+}
+
+.prompt-mixer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+.prompt-mixer-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.prompt-mixer-head span {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.prompt-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prompt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--rhythm-radius);
+  background: var(--bg-card);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.prompt-chip.is-active {
+  background: var(--ink-primary);
+  color: var(--bg-card);
+}
+
+.prompt-output-terminal {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--bg-screen);
+  color: var(--ink-on-screen);
+  border-radius: var(--rhythm-radius);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.prompt-output-terminal p {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.btn-copy-prompt {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  background: var(--accent-red);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 右侧笔记阅览区 */
+.note-filter-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.note-filter-btn {
+  padding: 5px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg-card);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.note-filter-btn.is-active {
+  background: var(--accent-red);
+  border-color: var(--accent-red);
+  color: #ffffff;
+}
+
+.note-index-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.note-index-item {
+  padding: 12px;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--rhythm-radius);
+  background: var(--bg-card);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.note-index-item:hover {
+  border-color: var(--border-strong);
+}
+
+.note-index-item.is-active {
+  border-color: var(--accent-red);
+  box-shadow: inset 0 0 0 1px var(--accent-red);
+}
+
+.note-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-muted);
+}
+
+.note-item-meta em {
+  font-style: normal;
+  color: var(--accent-blue);
+  font-weight: 700;
+}
+
+.note-index-item h4 {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.42;
+}
+
+.note-index-item p {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.note-reader-card {
+  padding: 20px 22px;
+  background: var(--bg-card);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--rhythm-radius);
+  box-shadow: var(--shadow-card);
+}
+
+.reader-meta-strip {
+  display: flex;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-red);
+  font-weight: 700;
+}
+
+.note-reader-card h3 {
+  margin-top: 8px;
+  font-family: var(--font-serif);
+  font-size: 21px;
+  line-height: 1.4;
+}
+
+.reader-paragraphs {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reader-paragraphs p {
+  font-size: 13.5px;
+  line-height: 1.78;
+  color: var(--ink-secondary);
+}
+
+.reader-takeaway {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent-red);
+  background: var(--bg-panel);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   4. 不起眼角落的个人经历入口 & 侧滑实干档案抽屉
+   ========================================================= */
+.corner-archive-trigger {
+  position: absolute;
+  right: 26px;
+  bottom: 18px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: none;
+  border-bottom: 1px dashed var(--border-subtle);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  opacity: 0.72;
+  cursor: pointer;
+  transition: opacity 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.corner-archive-trigger:hover {
+  opacity: 1;
+  color: var(--accent-red);
+  border-bottom-color: var(--accent-red);
+}
+
+.badge-archive-link {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: #7ce8ff;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* =========================================================
+   4. 个人经历特刊档案抽屉（宽幕杂志跨页双栏 × 实体 IP 人物画报舞台）
+   严格遵循全站设计系统语义令牌，零宽泛后代标签污染
+   ========================================================= */
+.dossier-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 88;
+  background: rgba(12, 13, 15, 0.62);
+  backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: flex-end;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.dossier-backdrop.is-open,
+.dossier-backdrop.is-settled {
+  opacity: 1;
+}
+
+.dossier-backdrop.is-closing {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s ease;
+}
+
+.dossier-shell {
+  position: relative;
+  width: min(1060px, 95vw);
+  height: 100%;
+  display: grid;
+  grid-template-columns: 42% 58%;
+  overflow: hidden;
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  border-left: 2px solid var(--border-strong);
+  box-shadow: -28px 0 68px rgba(0, 0, 0, 0.36);
+  transform: translateX(100%);
+  will-change: transform;
+}
+
+.dossier-shell.is-open {
+  transform: translateX(0);
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 展开落定后卸除 transform 与合成层缓存，保证文字与 IP 立绘原生清晰度 */
+.dossier-shell.is-settled {
+  transform: none;
+  transition: none;
+  will-change: auto;
+}
+
+/* 关闭时沿右侧来时路平滑收回 */
+.dossier-shell.is-closing {
+  transform: translateX(100%);
+  transition: transform 0.28s cubic-bezier(0.32, 0, 0.24, 1);
+  will-change: transform;
+}
+
+/* ---------- 左栏：IP 实体人物画报摄影棚舞台 ---------- */
+.dossier-stage-col {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: var(--surface-stage);
+  border-right: 1.5px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 18px 18px;
+  user-select: none;
+}
+
+.dossier-stage-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* 瑞士摄影棚精密校准圆环与十字准星 */
+.dossier-stage-ring {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: 310px;
+  height: 310px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px dashed var(--border-subtle);
+  pointer-events: none;
+}
+
+.dossier-stage-ring::before,
+.dossier-stage-ring::after {
+  content: '';
+  position: absolute;
+  background: var(--border-subtle);
+  opacity: 0.7;
+}
+
+.dossier-stage-ring::before {
+  left: -26px;
+  right: -26px;
+  top: 50%;
+  height: 1px;
+}
+
+.dossier-stage-ring::after {
+  top: -26px;
+  bottom: -26px;
+  left: 50%;
+  width: 1px;
+}
+
+.dossier-stage-topbar {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dossier-issue-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: var(--rhythm-radius);
+  background: var(--bg-screen);
+  color: var(--ink-on-screen);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.dossier-clean-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--rhythm-radius);
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.dossier-clean-btn:hover {
+  border-color: var(--accent-red);
+  color: var(--accent-red);
+}
+
+.dossier-clean-btn.is-active {
+  background: var(--accent-red);
+  border-color: var(--accent-red);
+  color: var(--on-accent);
+}
+
+/* 联动超大背景年代水印 */
+.dossier-giant-year-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 54px;
+  z-index: 1;
+  text-align: center;
+  pointer-events: none;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dossier-giant-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: var(--ink-muted);
+  opacity: 0.65;
+}
+
+.dossier-giant-year {
+  display: block;
+  margin-top: -4px;
+  font-family: var(--font-mono);
+  font-size: clamp(64px, 7.6vw, 108px);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+  color: var(--ink-primary);
+  opacity: 0.095;
+  animation: dossier-year-fade 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes dossier-year-fade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 0.095;
+    transform: translateY(0);
+  }
+}
+
+/* IP 透明抠图全身立绘核心舞台 */
+.dossier-ip-frame {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 18px 8px 10px;
+}
+
+.dossier-ip-shadow {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  width: 64%;
+  height: 24px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(16, 18, 22, 0.34) 0%, rgba(16, 18, 22, 0) 72%);
+  pointer-events: none;
+}
+
+.dossier-ip-portrait {
+  position: relative;
+  z-index: 2;
+  max-height: 100%;
+  max-width: 92%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.18));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 三枚与 IP 动作精准呼应的互动工程引线锚点 */
+.dossier-ip-anchor {
+  position: absolute;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.2s ease, opacity 0.25s ease;
+}
+
+.dossier-ip-anchor:hover {
+  transform: translateY(-2px);
+}
+
+.dossier-ip-anchor.is-anchor-coffee {
+  left: 6px;
+  top: 16%;
+}
+
+.dossier-ip-anchor.is-anchor-camera {
+  right: 6px;
+  top: 23%;
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.dossier-ip-anchor.is-anchor-tags {
+  left: 6px;
+  bottom: 14%;
+}
+
+.anchor-dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 2px solid var(--border-strong);
+  box-shadow: 0 0 0 3px var(--surface-glass);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dossier-ip-anchor.is-linked .anchor-dot,
+.dossier-ip-anchor:hover .anchor-dot {
+  background: var(--accent-red);
+  border-color: var(--accent-red);
+  box-shadow: 0 0 0 4px rgba(229, 62, 36, 0.22);
+}
+
+.anchor-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 9px;
+  border-radius: var(--rhythm-radius);
+  background: var(--surface-glass);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dossier-ip-anchor.is-linked .anchor-card,
+.dossier-ip-anchor:hover .anchor-card {
+  border-color: var(--accent-red);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.16);
+}
+
+.anchor-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent-red);
+}
+
+.dossier-ip-anchor.is-anchor-camera .anchor-title {
+  justify-content: flex-end;
+}
+
+.anchor-detail {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+/* 底部人物阶段联动展品铭牌 */
+.dossier-stage-caption {
+  position: relative;
+  z-index: 6;
+  padding: 12px 14px;
+  border-radius: var(--rhythm-radius);
+  background: var(--bg-screen);
+  color: var(--ink-on-screen);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.dossier-shell.is-clean-stage .dossier-stage-caption {
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+}
+
+.stage-caption-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.stage-chapter-pill {
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--accent-red);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.stage-seal-text {
+  font-weight: 700;
+  color: var(--ink-on-screen);
+}
+
+.stage-period-code {
+  margin-left: auto;
+  opacity: 0.7;
+}
+
+.stage-caption-copy {
+  margin-top: 7px;
+  font-size: 12px;
+  line-height: 1.58;
+  color: var(--ink-on-screen);
+  opacity: 0.9;
+  animation: dossier-copy-fade 0.28s ease;
+}
+
+@keyframes dossier-copy-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 0.9;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- 右栏：瑞士高定人物志叙事区 ---------- */
+.dossier-editorial-col {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+}
+
+.dossier-masthead {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 26px 16px;
+  border-bottom: 1.5px solid var(--border-strong);
+  background: var(--bg-panel);
+}
+
+.dossier-kicker-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dossier-archive-badge {
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: var(--accent-red);
+  color: var(--on-accent);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.dossier-location-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-secondary);
+}
+
+.dossier-name-line {
+  margin-top: 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.dossier-name-line h2 {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.08;
+  color: var(--ink-primary);
+}
+
+.dossier-name-en {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  letter-spacing: 0.08em;
+}
+
+.dossier-role-line {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.dossier-close-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--rhythm-radius);
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.dossier-close-btn:hover {
+  background: var(--accent-red);
+  border-color: var(--accent-red);
+  color: var(--on-accent);
+}
+
+/* 可独立滚动的人物志正文 */
+.dossier-body-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 26px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dossier-lead-quote {
+  margin: 0;
+  padding: 2px 0 2px 15px;
+  border-left: 3px solid var(--accent-red);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.72;
+  color: var(--ink-primary);
+}
+
+/* 精密工业标尺四栏数据带 */
+.dossier-metrics-ribbon {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--rhythm-radius);
+  background: var(--bg-panel);
+  overflow: hidden;
+}
+
+.dossier-metric-cell {
+  position: relative;
+  padding: 12px 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dossier-metric-cell + .dossier-metric-cell {
+  border-left: 1px solid var(--border-subtle);
+}
+
+.metric-seq {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.metric-val {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--accent-red);
+}
+
+.metric-desc {
+  font-size: 10.5px;
+  line-height: 1.38;
+  color: var(--ink-secondary);
+}
+
+/* 十九年五章互动编年目录 */
+.dossier-chronicle-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chronicle-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.chronicle-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-primary);
+  letter-spacing: 0.04em;
+}
+
+.chronicle-hint {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+.dossier-chapter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dossier-chapter-item {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--rhythm-radius);
+  background: var(--bg-panel);
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.dossier-chapter-item:hover {
+  border-color: var(--border-strong);
+}
+
+.dossier-chapter-item.is-active {
+  background: var(--bg-card);
+  border-color: var(--border-strong);
+  border-left: 4px solid var(--accent-red);
+  box-shadow: var(--shadow-card);
+}
+
+.chapter-trigger {
+  width: 100%;
+  padding: 11px 14px;
+  border: none;
+  background: transparent;
+  color: var(--ink-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chapter-index {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.dossier-chapter-item.is-active .chapter-index {
+  color: var(--accent-red);
+}
+
+.chapter-period {
+  flex-shrink: 0;
+  min-width: 82px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-blue);
+}
+
+.chapter-stage-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1.35;
+}
+
+.chapter-chevron {
+  flex-shrink: 0;
+  color: var(--ink-muted);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.dossier-chapter-item:hover .chapter-chevron {
+  color: var(--ink-primary);
+  transform: translateX(2px);
+}
+
+.dossier-chapter-item.is-active .chapter-chevron {
+  color: var(--accent-red);
+  transform: rotate(90deg);
+}
+
+.chapter-detail-panel {
+  padding: 0 14px 14px 14px;
+  border-top: 1px dashed var(--border-subtle);
+  animation: chapter-panel-reveal 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes chapter-panel-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chapter-focus-row {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chapter-seal-chip {
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent-red);
+}
+
+.chapter-focus-text {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.chapter-highlight-copy {
+  margin-top: 8px;
+  font-size: 12.8px;
+  line-height: 1.72;
+  color: var(--ink-secondary);
+}
+
+/* 结尾活字印章态注记 */
+.dossier-manifesto-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--rhythm-radius);
+  background: var(--bg-panel);
+}
+
+.manifesto-stamp-mark {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border: 1.5px solid var(--accent-red);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--accent-red);
+}
+
+.manifesto-quote-text {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+/* 固定底部联络栏（使用独立语义类名，彻底杜绝样式泄漏至按钮） */
+.dossier-footer {
+  flex-shrink: 0;
+  padding: 14px 26px;
+  border-top: 1.5px solid var(--border-strong);
+  background: var(--bg-panel);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.dossier-contact-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dossier-contact-email {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.dossier-contact-wechat {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-secondary);
+}
+
+/* 响应式：中窄屏自动切为上下杂志流式布局 */
+@media (max-width: 880px) {
+  .dossier-shell {
+    width: 100%;
+    grid-template-columns: 1fr;
+    grid-template-rows: 340px 1fr;
+    overflow-y: auto;
+  }
+
+  .dossier-stage-col {
+    border-right: none;
+    border-bottom: 1.5px solid var(--border-strong);
+  }
+
+  .dossier-editorial-col {
+    height: auto;
+    overflow: visible;
+  }
+
+  .dossier-body-scroll {
+    overflow: visible;
+  }
+
+  .dossier-metrics-ribbon {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dossier-metric-cell:nth-child(3) {
+    border-left: none;
+  }
+
+  .dossier-metric-cell:nth-child(3),
+  .dossier-metric-cell:nth-child(4) {
+    border-top: 1px solid var(--border-subtle);
+  }
+}
+
+@media (max-width: 1080px) {
+  .ai-hub-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .ai-tool-list,
+  .note-index-list {
+    grid-template-columns: 1fr;
+  }
+}
