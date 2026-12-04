@@ -83,6 +83,17 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
               </button>
             ))}
           </div>
+          {/* 移动端精简循环切换胶囊：单手点击即刻切换四套主题 */}
+          <button
+            type="button"
+            className="mobile-theme-cycle"
+            onClick={handleSpinKnob}
+            title="点击切换下一套视觉主题"
+          >
+            <em>{currentMeta.code}</em>
+            <span>{currentMeta.name}</span>
+            <small>轻点切换</small>
+          </button>
         </div>
       </div>
 
@@ -131,7 +142,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
       <div className="deck-module deck-switches-module">
         <button
           type="button"
-          className={`toggle-paddle ${loupeEnabled ? 'is-on' : ''}`}
+          className={`toggle-paddle is-desktop-only ${loupeEnabled ? 'is-on' : ''}`}
           onClick={() => {
             soundEngine.playSwitch(!loupeEnabled);
             onToggleLoupe();
@@ -143,7 +154,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
 
         <button
           type="button"
-          className={`toggle-paddle ${soundEnabled ? 'is-on' : ''}`}
+          className={`toggle-paddle is-sound-btn ${soundEnabled ? 'is-on' : ''}`}
           onClick={onToggleSound}
         >
           {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}

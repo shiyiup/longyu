@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Compass, RotateCcw, Sparkles } from 'lucide-react';
 import {
   DESIGNER_PROFILE,
@@ -21,31 +21,37 @@ interface PrecisionFaderProps {
   value: number;
   color: string;
   danger: boolean;
+  orientation?: 'vertical' | 'horizontal';
   onChange: (nextVal: number) => void;
 }
 
 /**
- * 像素级精准对齐垂直推子组件
- * 说明：摒弃旋转原生 range 造成的跨浏览器偏移缺陷，刻度线、内凹金属槽与推子帽中心线共享同一套线性坐标（bottom 0%~100%），实现零误差严丝合缝对齐。
+ * 像素级精准对齐精密推子组件（支持桌面端垂直调音台推子 & 移动端横向防抢手势推轨）
+ * 说明：刻度线、内凹金属槽与推子帽中心线共享同一套线性坐标（0%~100%），实现零误差严丝合缝对齐。
  */
 const PrecisionFader: React.FC<PrecisionFaderProps> = ({
   label,
   value,
   color,
   danger,
+  orientation = 'vertical',
   onChange,
 }) => {
   const railRef = useRef<HTMLDivElement | null>(null);
   const draggingRef = useRef(false);
+  const isHorizontal = orientation === 'horizontal';
 
   const ratio = Math.max(0, Math.min(1, (value - MIN_AXIS) / (MAX_AXIS - MIN_AXIS)));
   const percent = ratio * 100;
 
-  const updateFromClientY = (clientY: number) => {
+  const updateFromPointer = (clientX: number, clientY: number) => {
     const rail = railRef.current;
     if (!rail) return;
     const rect = rail.getBoundingClientRect();
-    const clamped = Math.max(0, Math.min(1, (rect.bottom - clientY) / rect.height));
+    const rawRatio = isHorizontal
+      ? (clientX - rect.left) / rect.width
+      : (rect.bottom - clientY) / rect.height;
+    const clamped = Math.max(0, Math.min(1, rawRatio));
     const nextVal = Math.round(MIN_AXIS + clamped * (MAX_AXIS - MIN_AXIS));
     if (nextVal !== value) {
       onChange(nextVal);
@@ -55,12 +61,12 @@ const PrecisionFader: React.FC<PrecisionFaderProps> = ({
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     draggingRef.current = true;
-    updateFromClientY(e.clientY);
+    updateFromPointer(e.clientX, e.clientY);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!draggingRef.current) return;
-    updateFromClientY(e.clientY);
+    updateFromPointer(e.clientX, e.clientY);
   };
 
   const handlePointerUp = () => {
@@ -82,10 +88,11 @@ const PrecisionFader: React.FC<PrecisionFaderProps> = ({
 
   return (
     <div
-      className={`pf-rail-host ${danger ? 'is-danger' : ''}`}
+      className={`pf-rail-host ${isHorizontal ? 'is-horizontal' : ''} ${danger ? 'is-danger' : ''}`}
       role="slider"
       tabIndex={0}
       aria-label={label}
+      aria-orientation={orientation}
       aria-valuemin={MIN_AXIS}
       aria-valuemax={MAX_AXIS}
       aria-valuenow={value}
@@ -94,39 +101,67 @@ const PrecisionFader: React.FC<PrecisionFaderProps> = ({
       onPointerUp={handlePointerUp}
       onKeyDown={handleKeyDown}
     >
-      {/* 内部有效行程坐标系：所有刻度、滑槽与推子帽共享完全一致的上下边界 */}
+      {/* 内部有效行程坐标系：所有刻度、滑槽与推子帽共享完全一致的线性边界 */}
       <div className="pf-inner-rail" ref={railRef}>
-        {/* 左侧对称精密主/次刻度 */}
-        {majorTicks.map((pct) => (
-          <span key={`ml-${pct}`} className="pf-tick pf-tick-major pf-left" style={{ bottom: `${pct}%` }} />
-        ))}
-        {minorTicks.map((pct) => (
-          <span key={`sl-${pct}`} className="pf-tick pf-tick-minor pf-left" style={{ bottom: `${pct}%` }} />
-        ))}
+        {isHorizontal ? (
+          <>
+            {majorTicks.map((pct) => (
+              <span key={`ht-${pct}`} className="pf-tick pf-tick-major pf-top" style={{ left: `${pct}%` }} />
+            ))}
+            {minorTicks.map((pct) => (
+              <span key={`hst-${pct}`} className="pf-tick pf-tick-minor pf-top" style={{ left: `${pct}%` }} />
+            ))}
+            {majorTicks.map((pct) => (
+              <span key={`hb-${pct}`} className="pf-tick pf-tick-major pf-bottom" style={{ left: `${pct}%` }} />
+            ))}
+            {minorTicks.map((pct) => (
+              <span key={`hsb-${pct}`} className="pf-tick pf-tick-minor pf-bottom" style={{ left: `${pct}%` }} />
+            ))}
 
-        {/* 右侧对称精密主/次刻度 */}
-        {majorTicks.map((pct) => (
-          <span key={`mr-${pct}`} className="pf-tick pf-tick-major pf-right" style={{ bottom: `${pct}%` }} />
-        ))}
-        {minorTicks.map((pct) => (
-          <span key={`sr-${pct}`} className="pf-tick pf-tick-minor pf-right" style={{ bottom: `${pct}%` }} />
-        ))}
+            <div className="pf-groove">
+              <div
+                className="pf-groove-fill"
+                style={{
+                  width: `${percent}%`,
+                  backgroundColor: danger ? 'var(--accent-red)' : color,
+                }}
+              />
+            </div>
 
-        {/* 正中绝对对齐的内凹金属滑槽 */}
-        <div className="pf-groove">
-          <div
-            className="pf-groove-fill"
-            style={{
-              height: `${percent}%`,
-              backgroundColor: danger ? 'var(--accent-red)' : color,
-            }}
-          />
-        </div>
+            <div className="pf-cap" style={{ left: `${percent}%` }}>
+              <span className="pf-cap-line" style={{ backgroundColor: danger ? '#ff4d3d' : color }} />
+            </div>
+          </>
+        ) : (
+          <>
+            {majorTicks.map((pct) => (
+              <span key={`ml-${pct}`} className="pf-tick pf-tick-major pf-left" style={{ bottom: `${pct}%` }} />
+            ))}
+            {minorTicks.map((pct) => (
+              <span key={`sl-${pct}`} className="pf-tick pf-tick-minor pf-left" style={{ bottom: `${pct}%` }} />
+            ))}
+            {majorTicks.map((pct) => (
+              <span key={`mr-${pct}`} className="pf-tick pf-tick-major pf-right" style={{ bottom: `${pct}%` }} />
+            ))}
+            {minorTicks.map((pct) => (
+              <span key={`sr-${pct}`} className="pf-tick pf-tick-minor pf-right" style={{ bottom: `${pct}%` }} />
+            ))}
 
-        {/* 精准居中对齐刻度线的实体调音台推子帽 */}
-        <div className="pf-cap" style={{ bottom: `${percent}%` }}>
-          <span className="pf-cap-line" style={{ backgroundColor: danger ? '#ff4d3d' : color }} />
-        </div>
+            <div className="pf-groove">
+              <div
+                className="pf-groove-fill"
+                style={{
+                  height: `${percent}%`,
+                  backgroundColor: danger ? 'var(--accent-red)' : color,
+                }}
+              />
+            </div>
+
+            <div className="pf-cap" style={{ bottom: `${percent}%` }}>
+              <span className="pf-cap-line" style={{ backgroundColor: danger ? '#ff4d3d' : color }} />
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
@@ -141,6 +176,17 @@ const PrecisionFader: React.FC<PrecisionFaderProps> = ({
 export const ManagementSandbox: React.FC<ManagementSandboxProps> = ({ onJumpToPrinter }) => {
   const [values, setValues] = useState<[number, number, number, number]>([72, 66, 66, 70]);
   const [lastPreset, setLastPreset] = useState<string>('balanced');
+  const [isMobileLayout, setIsMobileLayout] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 780 : false,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 780px)');
+    const sync = () => setIsMobileLayout(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const diagnosis = useMemo(() => evaluateManagementState(values), [values]);
 
@@ -286,8 +332,8 @@ export const ManagementSandbox: React.FC<ManagementSandboxProps> = ({ onJumpToPr
             </div>
           </div>
 
-          {/* 像素级严丝合缝对齐的四轨精密推子组 */}
-          <div className="fader-bank">
+          {/* 像素级严丝合缝对齐的四轨精密推子组（移动端自动切为横轨防抢滚屏手势） */}
+          <div className={`fader-bank ${isMobileLayout ? 'is-horizontal-bank' : ''}`}>
             {MANAGEMENT_AXES.map((axis, idx) => {
               const val = values[idx];
               const isDanger = (idx === 3 && val < 30) || val > 90;
@@ -304,6 +350,7 @@ export const ManagementSandbox: React.FC<ManagementSandboxProps> = ({ onJumpToPr
                     value={val}
                     color={axis.color}
                     danger={isDanger}
+                    orientation={isMobileLayout ? 'horizontal' : 'vertical'}
                     onChange={(next) => handleAxisChange(idx, next)}
                   />
 

@@ -169,9 +169,9 @@ export const TicketPrinter: React.FC = () => {
     ];
   };
 
-  /** 鼠标 / 触摸按住纪念票开始模拟手撕 */
+  /** 鼠标按住纪念票开始模拟手撕（触屏端放行手势避免拦截页面上下滚动，点击按钮即可触发同等裁切撕票） */
   const handleTicketPointerDown = (e: React.PointerEvent<HTMLElement>) => {
-    if (feedState !== 'idle' || e.button !== 0) return;
+    if (feedState !== 'idle' || e.button !== 0 || e.pointerType === 'touch') return;
     e.currentTarget.setPointerCapture(e.pointerId);
     dragSessionRef.current = {
       pointerId: e.pointerId,

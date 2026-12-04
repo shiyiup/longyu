@@ -1,5 +1,14 @@
 # 版本变更日志
 
+## [0.2.1] - 2026-12-04 14:30
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. 全面落地「方案 A · 同源双态手机原生掌机模式」，在 100% 保持 PC 桌面体验不变的前提下，彻底重构 `<= 780px` 移动端全站排版与交互：
+     - **首页工作台（[WorkspaceBoard.tsx](src/components/WorkspaceBoard.tsx)）**：移动端自动切换为无重叠「掌上卡匣陈列架」（左迷你封绘 + 右信息与进入视口），轻点任意卡匣直接以卡匣位置为起点全屏展开对应异构视口；个人经历入口自然流式落位底部。
+     - **顶栏与底栏瘦身（[ControlDeck.tsx](src/components/ControlDeck.tsx) & [workbench.css](src/styles/workbench.css)）**：顶栏收紧为双行等宽导航（`--topbar-height: 98px`）杜绝遮挡正文；底部操控台收纳为约 `52px` 轻盈单行悬浮胶囊（保留实体主题旋钮循环切换 4 套主题与音效开关，移动端隐藏无鼠标透视镜与归位键）。
+     - **管理平衡仪 & 活字印票台防抢手势（[ManagementSandbox.tsx](src/components/ManagementSandbox.tsx) & [TicketPrinter.tsx](src/components/TicketPrinter.tsx)）**：`PrecisionFader` 扩展横向模式，移动端自动转为 4 条横向触控精密推轨（`touch-action: pan-y`），左右调参不抢上下滚屏；印票台在触屏端放行票面竖向滚屏，点击按钮流畅触发小剪刀沿半圆齿孔滑切下载。
+     - **五大视口与人物特刊抽屉（[viewports.css](src/styles/viewports.css) & [modules.css](src/styles/modules.css)）**：移动端视口弹窗铺满 `100dvh` 零边距单栏展示，人物特刊抽屉隐藏窄屏遮脸锚点保留清晰全身 IP 立绘与流畅纵向编年阅读。
+
 ## [0.1.24] - 2026-12-03 21:51
 - **变更人**：UIUX-Xuyl
 - **变更内容**：

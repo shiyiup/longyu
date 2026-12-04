@@ -59,6 +59,9 @@ export const WorkspaceBoard: React.FC<WorkspaceBoardProps> = ({
   // 记录卡匣进入检视舱前的桌面位姿，以便退匣返回时自然弹回原位
   const savedPoseRef = useRef<{ id: PortalDeckItem['id']; x: number; y: number; rotate: number } | null>(null);
 
+  const [isMobileLayout, setIsMobileLayout] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 780 : false,
+  );
   const [badgeFlipped, setBadgeFlipped] = useState(false);
   const [draggingId, setDraggingId] = useState<PortalDeckItem['id'] | null>(null);
   const [slotHovering, setSlotHovering] = useState(false);
@@ -100,6 +103,14 @@ export const WorkspaceBoard: React.FC<WorkspaceBoardProps> = ({
     dockingTimersRef.current.forEach((id) => window.clearTimeout(id));
     dockingTimersRef.current = [];
   };
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 780px)');
+    const sync = () => setIsMobileLayout(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   useEffect(() => {
     return () => clearDockingTimers();
@@ -508,10 +519,26 @@ export const WorkspaceBoard: React.FC<WorkspaceBoardProps> = ({
     setBadgeFlipped((prev) => !prev);
   };
 
+  /** 移动端轻点卡匣：以卡匣当前视口坐标为起点直接平滑放大展开对应视口 */
+  const handleMobileOpenDeck = (deck: PortalDeckItem, el: HTMLElement) => {
+    soundEngine.playSlotLock();
+    const rect = el.getBoundingClientRect();
+    onOpenDeck(deck, {
+      left: rect.left,
+      top: rect.top,
+      width: rect.width,
+      height: rect.height,
+    });
+  };
+
   const draggingDeck = draggingId ? PORTAL_DECKS.find((d) => d.id === draggingId) : null;
 
   return (
-    <section className="workspace-board" ref={boardRef} aria-label="多维大类实体设计工作台">
+    <section
+      className={`workspace-board ${isMobileLayout ? 'is-mobile-pocket' : ''}`}
+      ref={boardRef}
+      aria-label="多维大类实体设计工作台"
+    >
       <span className="crop-mark crop-tl" aria-hidden="true" />
       <span className="crop-mark crop-tr" aria-hidden="true" />
       <span className="crop-mark crop-bl" aria-hidden="true" />
@@ -621,144 +648,220 @@ export const WorkspaceBoard: React.FC<WorkspaceBoardProps> = ({
         </div>
       </div>
 
-      {/* 中央精密 CNC 多维视口读卡舱（插入不同大类卡匣展开截然不同的专属视口） */}
-      <div
-        ref={slotRef}
-        className={`optical-bay ${slotHovering ? 'is-armed' : ''} ${draggingId ? 'is-guiding' : ''} ${slotLocked ? 'is-locked' : ''}`}
-      >
-        <span className="bay-screw screw-tl" aria-hidden="true" />
-        <span className="bay-screw screw-tr" aria-hidden="true" />
-        <span className="bay-screw screw-bl" aria-hidden="true" />
-        <span className="bay-screw screw-br" aria-hidden="true" />
-
-        <div className="bay-telemetry-strip">
-          <div className="bay-leds">
-            <i className={`bay-led led-standby ${!slotHovering && !slotLocked ? 'is-on' : ''}`} />
-            <i className={`bay-led led-armed ${slotHovering ? 'is-on' : ''}`} />
-            <i className={`bay-led led-locked ${slotLocked ? 'is-on' : ''}`} />
-            <span>
-              {slotLocked
-                ? '卡匣已锁止 · 正在展开专属视口'
-                : slotHovering && draggingDeck
-                  ? `已识别【${draggingDeck.title}】· 松手即刻载入`
-                  : 'LY-DECK-BAY // 多维光学视口读卡舱'}
-            </span>
-          </div>
-          <span className="bay-spec">一匣一世界 · 5 套异构视口</span>
-        </div>
-
-        <div className="bay-recessed-well">
-          <div className="bay-ruler bay-ruler-top" aria-hidden="true" />
-          <div className="bay-ruler bay-ruler-bottom" aria-hidden="true" />
-
-          <div className="bay-reticle" aria-hidden="true">
-            <span className="reticle-corner rc-tl" />
-            <span className="reticle-corner rc-tr" />
-            <span className="reticle-corner rc-bl" />
-            <span className="reticle-corner rc-br" />
-            <span className="reticle-center-cross" />
+      {/* 移动端：掌上卡匣陈列架（流式无重叠，点击直接全屏展开专属视口） */}
+      {isMobileLayout ? (
+        <>
+          <div className="mobile-bay-banner" aria-hidden="true">
+            <span className="mobile-bay-dot" />
+            <strong>LY-DECK-BAY // 掌上卡匣视口舱</strong>
+            <span>轻点任意卡匣开启</span>
           </div>
 
-          <div className="bay-scan-beam" aria-hidden="true" />
+          <div className="mobile-deck-rack">
+            {PORTAL_DECKS.map((deck) => (
+              <article
+                key={deck.id}
+                className="mobile-deck-card"
+                role="button"
+                tabIndex={0}
+                onClick={(e) => handleMobileOpenDeck(deck, e.currentTarget)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleMobileOpenDeck(deck, e.currentTarget);
+                  }
+                }}
+              >
+                <div className="cartridge-accent-bar" style={{ backgroundColor: deck.accentHex }} />
 
-          <div className="bay-well-copy">
-            <strong>
-              {slotLocked
-                ? '正在载入专属视口空间…'
-                : slotHovering && draggingDeck
-                  ? `松开卡匣 · 展开「${draggingDeck.viewportName}」`
-                  : '将下方任意大类卡匣拖入暗槽，或点击「插入视口」自动滑入'}
-            </strong>
-            <span>作品档案库 · AI 实验室 · 工具与开源 Skill · 设计笔记 · 商业蓝图</span>
-          </div>
-        </div>
-      </div>
-
-      {/* 桌面五大核心入口实体卡匣 */}
-      <div className="draggable-stage">
-        {cards.map((card) => {
-          const deck = PORTAL_DECKS.find((d) => d.id === card.id);
-          if (!deck) return null;
-          const isDragging = draggingId === card.id;
-          const isFlying = flyingCardId === card.id;
-          const isHiddenInModal = activeDeckId === card.id;
-
-          const cardStyle: React.CSSProperties = {
-            left: `${Math.round(card.x)}px`,
-            top: `${Math.round(card.y)}px`,
-            ['--card-rotate' as string]: `${card.rotate}deg`,
-            transform: isFlying
-              ? 'rotate(0deg) scale(0.92)'
-              : card.rotate !== 0
-                ? `rotate(${card.rotate}deg)`
-                : undefined,
-            zIndex: card.zIndex,
-          };
-
-          return (
-            <article
-              key={card.id}
-              className={`specimen-card deck-cartridge ${isDragging ? 'is-dragging' : ''} ${isTidying ? 'is-tidying' : ''} ${isFlying ? 'is-flying-to-slot' : ''} ${isHiddenInModal ? 'is-expanded-modal' : ''}`}
-              style={cardStyle}
-              onPointerDown={(e) => handlePointerDown(e, card)}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-            >
-              {/* 顶部卡匣专属色彩识别条 */}
-              <div className="cartridge-accent-bar" style={{ backgroundColor: deck.accentHex }} />
-
-              <div className="specimen-header">
-                <span className="specimen-serial">
-                  <Move size={11} />
-                  {deck.serial}
-                </span>
-                <button
-                  type="button"
-                  className="specimen-inspect-btn"
-                  onClick={() => launchDeckIntoSlot(deck, 'click')}
-                >
-                  插入视口
-                </button>
-              </div>
-
-              <div className="specimen-poster-frame">
-                <PortalCoverArt deckId={deck.id} />
-              </div>
-
-              <div className="specimen-body">
-                <h3>{deck.title}</h3>
-                <p className="cartridge-subtitle">{deck.subtitle}</p>
-                <div className="specimen-swatches">
-                  {deck.swatches.map((hex) => (
-                    <span
-                      key={hex}
-                      className="mini-swatch"
-                      style={{ backgroundColor: hex }}
-                    />
-                  ))}
-                  <span className="specimen-metric-tag" style={{ color: deck.accentHex }}>
+                <div className="mobile-deck-top">
+                  <span className="mobile-deck-serial">{deck.serial}</span>
+                  <span className="mobile-deck-count" style={{ color: deck.accentHex }}>
                     {deck.countTag}
                   </span>
                 </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
 
-      {/* 不起眼角落的静谧个人经历档案印记 */}
-      <button
-        type="button"
-        className="corner-archive-trigger"
-        onClick={() => {
-          soundEngine.playDetent(1);
-          onOpenExperience();
-        }}
-        title="查看龙御 2007–2026 个人经历档案"
-      >
-        <span>ARCHIVE // 2007–2026 个人经历</span>
-        <ArrowUpRight size={11} />
-      </button>
+                <div className="mobile-deck-content">
+                  <div className="mobile-deck-thumb">
+                    <PortalCoverArt deckId={deck.id} />
+                  </div>
+                  <div className="mobile-deck-info">
+                    <h3>{deck.title}</h3>
+                    <p>{deck.subtitle}</p>
+                    <div className="mobile-deck-foot">
+                      <div className="mobile-deck-swatches">
+                        {deck.swatches.map((hex) => (
+                          <span
+                            key={hex}
+                            className="mini-swatch"
+                            style={{ backgroundColor: hex }}
+                          />
+                        ))}
+                      </div>
+                      <span className="mobile-open-pill">
+                        进入视口 <ArrowUpRight size={12} />
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="mobile-archive-btn"
+            onClick={() => {
+              soundEngine.playDetent(1);
+              onOpenExperience();
+            }}
+          >
+            <span>ARCHIVE // 2007–2026 展开龙御个人经历特刊</span>
+            <ArrowUpRight size={14} />
+          </button>
+        </>
+      ) : (
+        <>
+          {/* 桌面端：中央精密 CNC 多维视口读卡舱（插入不同大类卡匣展开截然不同的专属视口） */}
+          <div
+            ref={slotRef}
+            className={`optical-bay ${slotHovering ? 'is-armed' : ''} ${draggingId ? 'is-guiding' : ''} ${slotLocked ? 'is-locked' : ''}`}
+          >
+            <span className="bay-screw screw-tl" aria-hidden="true" />
+            <span className="bay-screw screw-tr" aria-hidden="true" />
+            <span className="bay-screw screw-bl" aria-hidden="true" />
+            <span className="bay-screw screw-br" aria-hidden="true" />
+
+            <div className="bay-telemetry-strip">
+              <div className="bay-leds">
+                <i className={`bay-led led-standby ${!slotHovering && !slotLocked ? 'is-on' : ''}`} />
+                <i className={`bay-led led-armed ${slotHovering ? 'is-on' : ''}`} />
+                <i className={`bay-led led-locked ${slotLocked ? 'is-on' : ''}`} />
+                <span>
+                  {slotLocked
+                    ? '卡匣已锁止 · 正在展开专属视口'
+                    : slotHovering && draggingDeck
+                      ? `已识别【${draggingDeck.title}】· 松手即刻载入`
+                      : 'LY-DECK-BAY // 多维光学视口读卡舱'}
+                </span>
+              </div>
+              <span className="bay-spec">一匣一世界 · 5 套异构视口</span>
+            </div>
+
+            <div className="bay-recessed-well">
+              <div className="bay-ruler bay-ruler-top" aria-hidden="true" />
+              <div className="bay-ruler bay-ruler-bottom" aria-hidden="true" />
+
+              <div className="bay-reticle" aria-hidden="true">
+                <span className="reticle-corner rc-tl" />
+                <span className="reticle-corner rc-tr" />
+                <span className="reticle-corner rc-bl" />
+                <span className="reticle-corner rc-br" />
+                <span className="reticle-center-cross" />
+              </div>
+
+              <div className="bay-scan-beam" aria-hidden="true" />
+
+              <div className="bay-well-copy">
+                <strong>
+                  {slotLocked
+                    ? '正在载入专属视口空间…'
+                    : slotHovering && draggingDeck
+                      ? `松开卡匣 · 展开「${draggingDeck.viewportName}」`
+                      : '将下方任意大类卡匣拖入暗槽，或点击「插入视口」自动滑入'}
+                </strong>
+                <span>作品档案库 · AI 实验室 · 工具与开源 Skill · 设计笔记 · 商业蓝图</span>
+              </div>
+            </div>
+          </div>
+
+          {/* 桌面五大核心入口实体卡匣 */}
+          <div className="draggable-stage">
+            {cards.map((card) => {
+              const deck = PORTAL_DECKS.find((d) => d.id === card.id);
+              if (!deck) return null;
+              const isDragging = draggingId === card.id;
+              const isFlying = flyingCardId === card.id;
+              const isHiddenInModal = activeDeckId === card.id;
+
+              const cardStyle: React.CSSProperties = {
+                left: `${Math.round(card.x)}px`,
+                top: `${Math.round(card.y)}px`,
+                ['--card-rotate' as string]: `${card.rotate}deg`,
+                transform: isFlying
+                  ? 'rotate(0deg) scale(0.92)'
+                  : card.rotate !== 0
+                    ? `rotate(${card.rotate}deg)`
+                    : undefined,
+                zIndex: card.zIndex,
+              };
+
+              return (
+                <article
+                  key={card.id}
+                  className={`specimen-card deck-cartridge ${isDragging ? 'is-dragging' : ''} ${isTidying ? 'is-tidying' : ''} ${isFlying ? 'is-flying-to-slot' : ''} ${isHiddenInModal ? 'is-expanded-modal' : ''}`}
+                  style={cardStyle}
+                  onPointerDown={(e) => handlePointerDown(e, card)}
+                  onPointerMove={handlePointerMove}
+                  onPointerUp={handlePointerUp}
+                >
+                  {/* 顶部卡匣专属色彩识别条 */}
+                  <div className="cartridge-accent-bar" style={{ backgroundColor: deck.accentHex }} />
+
+                  <div className="specimen-header">
+                    <span className="specimen-serial">
+                      <Move size={11} />
+                      {deck.serial}
+                    </span>
+                    <button
+                      type="button"
+                      className="specimen-inspect-btn"
+                      onClick={() => launchDeckIntoSlot(deck, 'click')}
+                    >
+                      插入视口
+                    </button>
+                  </div>
+
+                  <div className="specimen-poster-frame">
+                    <PortalCoverArt deckId={deck.id} />
+                  </div>
+
+                  <div className="specimen-body">
+                    <h3>{deck.title}</h3>
+                    <p className="cartridge-subtitle">{deck.subtitle}</p>
+                    <div className="specimen-swatches">
+                      {deck.swatches.map((hex) => (
+                        <span
+                          key={hex}
+                          className="mini-swatch"
+                          style={{ backgroundColor: hex }}
+                        />
+                      ))}
+                      <span className="specimen-metric-tag" style={{ color: deck.accentHex }}>
+                        {deck.countTag}
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* 不起眼角落的静谧个人经历档案印记 */}
+          <button
+            type="button"
+            className="corner-archive-trigger"
+            onClick={() => {
+              soundEngine.playDetent(1);
+              onOpenExperience();
+            }}
+            title="查看龙御 2007–2026 个人经历档案"
+          >
+            <span>ARCHIVE // 2007–2026 个人经历</span>
+            <ArrowUpRight size={11} />
+          </button>
+        </>
+      )}
     </section>
   );
 };

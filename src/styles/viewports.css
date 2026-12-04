@@ -1573,3 +1573,80 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* 移动端五套异构视口与全屏灯箱精细适配 */
+@media (max-width: 780px) {
+  .vp-portfolio,
+  .vp-ailab,
+  .vp-skills,
+  .vp-notes,
+  .vp-advisory {
+    padding: 14px 14px 28px;
+  }
+
+  .lab-header-bar,
+  .vault-header,
+  .editorial-masthead,
+  .advisory-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .lab-header-bar h2,
+  .vault-header h2,
+  .masthead-title h2,
+  .advisory-hero h2 {
+    font-size: 19px;
+    line-height: 1.32;
+  }
+
+  .filmstrip-single-row,
+  .lab-rail-row {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filmstrip-single-row .filmstrip-item {
+    flex: 0 0 152px;
+  }
+
+  .lab-rail-chip {
+    flex: 0 0 154px;
+    padding: 8px 10px;
+  }
+
+  .lab-info-meta {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .lab-meta-right {
+    flex-wrap: wrap;
+  }
+
+  .lab-info-col h3 {
+    font-size: 18px;
+  }
+
+  .editorial-article {
+    padding: 16px;
+  }
+
+  .editorial-article h3 {
+    font-size: 19px;
+  }
+
+  .advisory-cta-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .global-lightbox-backdrop {
+    padding: 14px;
+  }
+
+  .global-lightbox-img {
+    max-width: 96vw;
+    max-height: calc(100dvh - 118px);
+  }
+}
