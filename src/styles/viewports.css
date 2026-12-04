@@ -25,8 +25,11 @@
 .viewport-body {
   flex: 1;
   min-height: 0;
+  width: 100%;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .viewport-body::-webkit-scrollbar {
@@ -1574,14 +1577,47 @@
   }
 }
 
-/* 移动端五套异构视口与全屏灯箱精细适配 */
+/* 移动端五套异构视口与全屏灯箱精细适配（彻底消除双层边距，严丝合缝铺满底部抽屉） */
 @media (max-width: 780px) {
-  .vp-portfolio,
+  /* 作品库外层零边距，顶部横向选片条左右贴边铺满，下方网格自带舒适内边距 */
+  .vp-portfolio {
+    padding: 0;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .filmstrip-clean-wrap {
+    padding: 10px 14px;
+    width: 100%;
+  }
+
   .vp-ailab,
   .vp-skills,
   .vp-notes,
   .vp-advisory {
-    padding: 14px 14px 28px;
+    width: 100%;
+    min-width: 0;
+    padding: 14px 14px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .lab-showcase-grid,
+  .lab-split-grid,
+  .skill-cards-grid,
+  .editorial-split,
+  .advisory-service-grid,
+  .process-steps-row {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-screen-col,
+  .lab-info-col,
+  .skill-vault-card,
+  .editorial-toc,
+  .editorial-article,
+  .advisory-card {
+    min-width: 0;
+    width: 100%;
   }
 
   .lab-header-bar,
@@ -1604,15 +1640,25 @@
   .filmstrip-single-row,
   .lab-rail-row {
     -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
   }
 
-  .filmstrip-single-row .filmstrip-item {
-    flex: 0 0 152px;
+  .filmstrip-single-row .filmstrip-chip {
+    flex: 0 0 156px;
+    padding: 9px 11px;
+    scroll-snap-align: start;
   }
 
   .lab-rail-chip {
-    flex: 0 0 154px;
-    padding: 8px 10px;
+    flex: 0 0 156px;
+    padding: 9px 11px;
+    scroll-snap-align: start;
+  }
+
+  .mode-banner {
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11px;
   }
 
   .lab-info-meta {

@@ -1217,13 +1217,38 @@
 .inspector-topbar {
   flex-shrink: 0;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
   padding: 12px 20px;
   background: var(--bg-screen);
   color: var(--ink-on-screen);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.inspector-topbar-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* 移动端底部弹出抽屉通用顶部手势拖拽滑条 */
+.sheet-grab-bar {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 2px 0 8px;
+}
+
+.sheet-grab-bar span {
+  width: 40px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.sheet-grab-bar.is-light-surface span {
+  background: var(--border-subtle);
 }
 
 .inspector-id {
@@ -3008,25 +3033,48 @@
     padding: 6px 10px;
   }
 
-  /* 移动端全屏光学视口壳体 */
-  .inspector-backdrop {
+  /* 移动端原生底部弹出抽屉（Bottom Sheet）：顶部留余景、圆角、严丝合缝铺满宽度、支持下拉关闭 */
+  .inspector-backdrop,
+  .inspector-backdrop.is-bottom-sheet {
     padding: 0;
+    align-items: flex-end;
+    justify-content: stretch;
   }
 
-  .inspector-shell {
+  .inspector-shell,
+  .inspector-shell.is-bottom-sheet {
     width: 100%;
-    height: 100dvh;
-    max-height: 100dvh;
-    border-radius: 0;
+    max-width: 100%;
+    height: 93dvh;
+    max-height: 93dvh;
+    border-radius: 18px 18px 0 0;
     border: none;
+    border-top: 2px solid var(--border-strong);
+    box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.36);
+    transform-origin: bottom center;
+  }
+
+  .inspector-shell.is-bottom-sheet.is-open {
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  }
+
+  .inspector-shell.is-bottom-sheet.is-closing {
+    transition: transform 0.26s cubic-bezier(0.32, 0, 0.24, 1), opacity 0.2s ease;
+  }
+
+  .inspector-shell.is-bottom-sheet.is-sheet-dragging {
+    transition: none !important;
+    will-change: transform;
   }
 
   .inspector-topbar {
-    padding: 10px 14px;
+    padding: 8px 14px 10px;
+    touch-action: none;
+    cursor: grab;
   }
 
   .inspector-id {
-    font-size: 11px;
+    font-size: 13px;
     min-width: 0;
   }
 
@@ -3040,9 +3088,23 @@
     display: none;
   }
 
+  .inspector-close {
+    padding: 6px 11px;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
   .inspector-grid {
-    padding: 14px;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px 14px calc(28px + env(safe-area-inset-bottom));
     gap: 16px;
+  }
+
+  .inspector-visual-col,
+  .inspector-info-col {
+    min-width: 0;
+    width: 100%;
   }
 
   /* 移动端瘦身底部悬浮掌机操控条（高度约 52px，不挡正文） */

@@ -1,5 +1,12 @@
 # 版本变更日志
 
+## [0.2.2] - 2026-12-04 15:48
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. 将移动端「五大视口」（[ViewportModal.tsx](src/components/ViewportModal.tsx)）与「人物特刊」（[ExperienceDrawer.tsx](src/components/ExperienceDrawer.tsx)）统一升级为原生 **底部向上弹出抽屉（Bottom Sheet）**：底部平滑升起、关闭时原路沉回底部，顶部内置手势拖拽滑条并支持手指按住向下拖动跟手关闭（超阈值松手自动关闭，未达阈值弹性回弹）。
+  2. 彻底修复移动端五大视口抽屉内部未铺满问题（[viewports.css](src/styles/viewports.css) & [workbench.css](src/styles/workbench.css)）：移除 `.vp-portfolio` 多余的外层嵌套边距，为全部五套视口容器及网格子项补充 `width: 100%; min-width: 0;`，确保顶部横向选片条、图片画框与正文严丝合缝铺满抽屉宽度，并支持横向滑片轻吸附（`scroll-snap`）与底部安全区留白。
+  3. 大幅提升移动端人物特刊画报高度（[modules.css](src/styles/modules.css)）：将 `.dossier-stage-col` 拉高至 `clamp(470px, 60dvh, 560px)` 并缩减多余留白，让全身贴纸 IP 立绘大而饱满清晰呈现；同时采用粘性固定顶部手势条 + 粘性固定底部联络栏 + 中间单体顺滑滚动流，消除嵌套滚动卡顿，极大提升移动端手指交互愉悦感。
+
 ## [0.2.1] - 2026-12-04 14:30
 - **变更人**：UIUX-Xuyl
 - **变更内容**：

@@ -87,28 +87,45 @@ const IP_STAGE_ANCHORS: {
   },
 ];
 
+/** 移动端人物特刊底部抽屉手指下拉关闭的距离阈值（像素） */
+const DOSSIER_DISMISS_THRESHOLD = 92;
+
 /**
- * 龙御个人经历特刊档案抽屉（宽幕杂志跨页双栏 × 实体 IP 人物画报舞台）
+ * 龙御个人经历特刊档案抽屉（桌面端宽幕右侧杂志跨页 × 移动端原生底部弹出抽屉）
  * 说明：
- *   - 左侧将龙御手持咖啡与佳能相机的全身贴纸 IP 立绘置于 C 位摄影棚舞台，配巨型年代水印与工程引线锚点；
- *   - 右侧以瑞士高定人物志编排呈现 10 年+ 5 段核心历程，点击任意章节或人物锚点可双向联动；
- *   - 严格遵循全站设计系统语义令牌，四套主题切换与主行动按钮均保持高对比一致性。
+ *   - 左侧/上方将龙御手持咖啡与佳能相机的全身贴纸 IP 立绘置于 C 位摄影棚舞台，配巨型年代水印与联动展签；
+ *   - 右侧/下方以瑞士高定人物志编排呈现 10 年+ 5 段核心历程，点击任意章节可双向联动；
+ *   - 移动端自动切换为从底部向上弹出的原生抽屉，支持顶部手势条下拉关闭，并大幅提高人物画报高度让立绘更醒目。
  */
 export const ExperienceDrawer: React.FC<ExperienceDrawerProps> = ({
   open,
   onClose,
   onJumpToPrinter,
 }) => {
+  const [isMobileSheet, setIsMobileSheet] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 880 : false,
+  );
   const [mounted, setMounted] = useState(open);
   const [phase, setPhase] = useState<'entering' | 'open' | 'settled' | 'closing'>('entering');
   const [activeIndex, setActiveIndex] = useState(0);
   const [cleanStage, setCleanStage] = useState(false);
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const [dragOffsetY, setDragOffsetY] = useState(0);
+  const [isDraggingSheet, setIsDraggingSheet] = useState(false);
 
   const closeTimerRef = useRef<number | null>(null);
   const settleTimerRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
   const isClosingRef = useRef(false);
+  const sheetDragRef = useRef<{ pointerId: number; startY: number } | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 880px)');
+    const sync = () => setIsMobileSheet(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const clearMotionTimers = useCallback(() => {
     if (closeTimerRef.current !== null) {
@@ -131,12 +148,15 @@ export const ExperienceDrawer: React.FC<ExperienceDrawerProps> = ({
       if (isClosingRef.current) return;
       isClosingRef.current = true;
       clearMotionTimers();
+      setIsDraggingSheet(false);
+      setDragOffsetY(0);
       setPhase('closing');
 
       closeTimerRef.current = window.setTimeout(() => {
         setMounted(false);
         setCleanStage(false);
         setParallax({ x: 0, y: 0 });
+        setDragOffsetY(0);
         isClosingRef.current = false;
         onClose();
         afterClose?.();
@@ -227,6 +247,39 @@ export const ExperienceDrawer: React.FC<ExperienceDrawerProps> = ({
     requestClose();
   };
 
+  /** 移动端顶部手势栏按下：支持手指向下拉动跟手关闭特刊抽屉 */
+  const handleSheetPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isMobileSheet || isClosingRef.current) return;
+    if ((e.target as HTMLElement).closest('button')) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    sheetDragRef.current = { pointerId: e.pointerId, startY: e.clientY };
+    setIsDraggingSheet(true);
+  };
+
+  const handleSheetPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = sheetDragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const dy = Math.max(0, e.clientY - drag.startY);
+    setDragOffsetY(Math.round(dy));
+  };
+
+  const finishSheetDrag = (e: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
+    const drag = sheetDragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    sheetDragRef.current = null;
+    setIsDraggingSheet(false);
+
+    if (!cancelled && dragOffsetY >= DOSSIER_DISMISS_THRESHOLD) {
+      soundEngine.playSwitch(false);
+      requestClose();
+    } else {
+      setDragOffsetY(0);
+    }
+  };
+
   const renderAnchorIcon = (key: 'coffee' | 'camera' | 'tags') => {
     if (key === 'coffee') return <Coffee size={12} />;
     if (key === 'camera') return <Camera size={12} />;
@@ -235,7 +288,7 @@ export const ExperienceDrawer: React.FC<ExperienceDrawerProps> = ({
 
   return (
     <div
-      className={`dossier-backdrop is-${phase}`}
+      className={`dossier-backdrop is-${phase} ${isMobileSheet ? 'is-bottom-sheet' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label="龙御个人经历特刊"
@@ -243,8 +296,44 @@ export const ExperienceDrawer: React.FC<ExperienceDrawerProps> = ({
         if (e.target === e.currentTarget) handleClose();
       }}
     >
-      <aside className={`dossier-shell is-${phase} ${cleanStage ? 'is-clean-stage' : ''}`}>
-        {/* 左栏：IP 实体人物画报摄影棚舞台 */}
+      <aside
+        className={`dossier-shell is-${phase} ${isMobileSheet ? 'is-bottom-sheet' : ''} ${isDraggingSheet ? 'is-sheet-dragging' : ''} ${cleanStage ? 'is-clean-stage' : ''}`}
+        style={
+          isMobileSheet && isDraggingSheet
+            ? { transform: `translate3d(0, ${dragOffsetY}px, 0)` }
+            : undefined
+        }
+      >
+        {/* 移动端专属顶部固定手势栏（居中滑条 + 标题 + 一键收起，支持向下拉动关闭） */}
+        {isMobileSheet && (
+          <div
+            className="dossier-mobile-topbar"
+            onPointerDown={handleSheetPointerDown}
+            onPointerMove={handleSheetPointerMove}
+            onPointerUp={(e) => finishSheetDrag(e, false)}
+            onPointerCancel={(e) => finishSheetDrag(e, true)}
+          >
+            <div className="sheet-grab-bar is-light-surface" aria-hidden="true">
+              <span />
+            </div>
+            <div className="dossier-mobile-topbar-row">
+              <span className="dossier-mobile-title">
+                <Sparkles size={12} /> 龙御 LongYu · 人物特刊
+              </span>
+              <button
+                type="button"
+                className="dossier-close-btn"
+                onClick={handleClose}
+                aria-label="关闭个人经历特刊"
+              >
+                <X size={15} />
+                <span>收起</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* 左栏 / 移动端上方：IP 实体人物画报摄影棚舞台 */}
         <section
           className="dossier-stage-col"
           onMouseMove={handleStageMove}
