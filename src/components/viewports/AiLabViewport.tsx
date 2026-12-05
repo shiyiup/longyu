@@ -10,7 +10,7 @@ interface AiLabViewportProps {
 }
 
 /**
- * 视口 02：AI 实验室（精选 10 个真实 Vibe Coding 项目 × 点击智能居中单行条）
+ * 视口 02：AI 实验室（精选 8 个真实 Vibe Coding 项目 × 点击智能居中单行条）
  * 说明：
  *   - 去掉左右按钮与滚动条，点击任意实验项目卡自动平滑居中，首尾贴边不强行拉回；
  *   - 点击实景预览屏通过全局 Portal 灯箱完整无裁剪放大，返回路径严格逐层回退。
@@ -62,11 +62,11 @@ export const AiLabViewport: React.FC<AiLabViewportProps> = ({ onJumpToPrinter })
       <div className="lab-header-bar">
         <div>
           <span className="lab-kicker">
-            <FlaskConical size={13} /> AI LABORATORY // 精选 10 个真实 AI 编程实验项目
+            <FlaskConical size={13} /> AI LABORATORY // 精选 8 个真实 AI 编程实验项目
           </span>
           <h2>用 AI 编程把每一个脑洞直接做成可运行的网页真品</h2>
           <p>
-            收录自本地 AI 实验室的 10 个代表性实验（03 / 09 / 13 / 19 / 23 / 28 / 30 / 32 / 44 / 48），覆盖设计系统、3D 场景、HUD 视频合成、组件百科、数据艺术与视觉灵感库。
+            按从新到旧收录自本地 AI 实验室的 8 个代表性实验（56 / 53 / 51 / 44 / 37 / 34 / 32 / 30），覆盖数字互动艺术馆、深海潜航、策展白视觉库、组件百科、书香驾驶舱、互动品牌 VI 与数据艺术。
           </p>
         </div>
         <button type="button" className="btn-lab-accent" onClick={onJumpToPrinter}>
@@ -80,7 +80,7 @@ export const AiLabViewport: React.FC<AiLabViewportProps> = ({ onJumpToPrinter })
           className="lab-rail-row is-clean-strip"
           ref={railRef}
           role="tablist"
-          aria-label="点击切换10个AI实验室项目"
+          aria-label="点击切换8个AI实验室项目"
         >
           {AI_LAB_EXPERIMENTS.map((exp, idx) => {
             const active = exp.id === activeExp.id;

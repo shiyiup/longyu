@@ -1,5 +1,12 @@
 # 版本变更日志
 
+## [0.3.1] - 2026-12-05 18:36
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. 全面更新「AI 实验室」数据与实景封面（[knowledgeBase.ts](src/data/knowledgeBase.ts)）：按从新到旧替换为 8 个精选代表项目——`56 万象格物数字互动艺术总馆`、`53 深海图志 PELAGIC`、`51 LONG STYLE 策展白视觉库`、`44 B 端组件库全解`、`37 厦门图书馆智慧阅读驾驶舱`、`34 玖立国际控股数字化互动 VI`、`32 痕迹三十年数据可视化`、`30 Vibe Coding 急诊室`。
+  2. 新增 5 张高清实景封面图（`lab-56 / 53 / 51 / 37 / 34.png`），同步清理已被替换的 7 张旧实验图片释放仓库体积，并为 `56 万象格物` 接入已上线在线预览地址 `https://wxgw.longyu.icu/#/`，其余项目保持预留外链口。
+  3. 同步更新 [AiLabViewport.tsx](src/components/viewports/AiLabViewport.tsx)、[designerProfile.ts](src/data/designerProfile.ts) 与 [README.md](README.md) 中对应的 8 项实验文案。
+
 ## [0.2.2] - 2026-12-04 15:48
 - **变更人**：UIUX-Xuyl
 - **变更内容**：
