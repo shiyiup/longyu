@@ -419,7 +419,7 @@
   );
 }
 
-/* 出纸通道：顶部存根纸尾底边半圆孔与下方票体顶边半圆孔咬合成完整圆孔，中轴虚线供小剪刀滑行裁切 */
+/* 出纸通道：开启 3D 透视场以承载纸张受拉翘曲与褶皱立体变形 */
 .ticket-chute {
   position: relative;
   z-index: 4;
@@ -428,6 +428,8 @@
   margin-top: -21px;
   padding: 0 0 8px;
   overflow: visible;
+  perspective: 1120px;
+  perspective-origin: 50% 18%;
 }
 
 .ticket-chute.is-clip-feed {
@@ -462,6 +464,28 @@
   mask-size: 22px 100%;
   -webkit-mask-repeat: repeat-x;
   mask-repeat: repeat-x;
+}
+
+.ticket-stub-top.is-style-wave {
+  background: linear-gradient(180deg, #05050a 0%, #0b0a14 64%);
+  color: rgba(214, 212, 242, 0.62);
+  border-left-color: rgba(168, 107, 255, 0.35);
+  border-right-color: rgba(168, 107, 255, 0.35);
+}
+
+.ticket-stub-top.is-style-bauhaus {
+  background: linear-gradient(180deg, #d7cab0 0%, #f3e9ce 64%);
+  color: #554f41;
+}
+
+.ticket-cut-rail.is-style-wave .cut-rail-dashed {
+  border-top-color: rgba(242, 244, 248, 0.34);
+}
+
+.ticket-cut-rail.is-style-wave .cut-rail-scissors {
+  background: #171a20;
+  border-color: rgba(242, 244, 248, 0.55);
+  color: #f2f4f8;
 }
 
 .ticket-stub-top.is-pulling {
@@ -511,6 +535,12 @@
   transition: width 0.28s ease;
 }
 
+/* 往左下方撕（右侧开口）：红虚线从右侧向左推进，小剪刀镜像朝左进刀 */
+.ticket-cut-rail.is-open-right .cut-rail-progress {
+  left: auto;
+  right: 0;
+}
+
 .cut-rail-scissors {
   position: absolute;
   top: 0;
@@ -527,19 +557,23 @@
   transition: left 0.28s ease, background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 
-/* 点击下载按钮时：小剪刀在 420ms 内沿孔洞虚线从最左平滑滑至最右 */
+.ticket-cut-rail.is-open-right .cut-rail-scissors svg {
+  transform: scaleX(-1);
+}
+
+/* 点击下载按钮时：小剪刀在 460ms 内沿孔洞虚线从最左平滑滑至最右 */
 .ticket-cut-rail.is-auto-cutting .cut-rail-progress {
-  transition: width 0.42s cubic-bezier(0.24, 0.08, 0.22, 1);
+  transition: width 0.46s cubic-bezier(0.24, 0.08, 0.22, 1);
 }
 
 .ticket-cut-rail.is-auto-cutting .cut-rail-scissors {
   background: #e53e24;
   border-color: #e53e24;
   color: #ffffff;
-  transition: left 0.42s cubic-bezier(0.24, 0.08, 0.22, 1);
+  transition: left 0.46s cubic-bezier(0.24, 0.08, 0.22, 1);
 }
 
-/* 手撕按住拖拽时：小剪刀零延迟实时随手势从左滑向右 */
+/* 手撕按住拖拽时：小剪刀与红虚线零延迟实时随开口方向推进 */
 .ticket-cut-rail.is-manual-cutting .cut-rail-progress,
 .ticket-cut-rail.is-manual-cutting .cut-rail-scissors {
   transition: none;
@@ -552,35 +586,49 @@
   color: #ffffff;
 }
 
-/* 票体阴影与物理位移外包层：让上下半圆齿孔镂空边缘自然投射真实阴影 */
+/* 票体阴影与三维物理位移外包层：支点动态跟随开口对侧铰链，受拉时投射方向感知立体阴影 */
 .ticket-drop-wrapper {
   position: relative;
   z-index: 3;
-  transform-origin: left top;
+  transform-origin: 96% 0%;
+  transform-style: preserve-3d;
   cursor: grab;
   user-select: none;
   touch-action: none;
+  will-change: transform, filter;
   filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.16));
-  transition: transform 0.34s cubic-bezier(0.22, 1.35, 0.36, 1), filter 0.2s ease;
+  transition: transform 0.36s cubic-bezier(0.22, 1.32, 0.36, 1), filter 0.22s ease;
 }
 
 .ticket-drop-wrapper.is-hand-pulling {
   cursor: grabbing;
   transition: none;
-  filter: drop-shadow(10px 24px 36px rgba(0, 0, 0, 0.24));
 }
 
-.ticket-drop-wrapper.is-tear-ready {
-  filter: drop-shadow(14px 28px 40px rgba(229, 62, 36, 0.24));
+.ticket-drop-wrapper.is-hand-pulling.is-open-left {
+  filter: drop-shadow(-14px 24px 32px rgba(0, 0, 0, 0.26));
 }
 
-/* 热敏纪念票本体：上下边缘对称透明半圆齿孔（顶边与存根咬合，底边为已撕开的半圆齿孔边） */
+.ticket-drop-wrapper.is-hand-pulling.is-open-right {
+  filter: drop-shadow(14px 24px 32px rgba(0, 0, 0, 0.26));
+}
+
+.ticket-drop-wrapper.is-tear-ready.is-open-left {
+  filter: drop-shadow(-18px 28px 38px rgba(229, 62, 36, 0.28));
+}
+
+.ticket-drop-wrapper.is-tear-ready.is-open-right {
+  filter: drop-shadow(18px 28px 38px rgba(229, 62, 36, 0.28));
+}
+
+/* 热敏纪念票本体：上下边缘对称透明半圆齿孔，三套风格切换截然不同的纸基色调与边框气质 */
 .thermal-ticket {
   position: relative;
-  background: #f6f3eb;
-  color: #181816;
-  border-left: 1.5px solid #181816;
-  border-right: 1.5px solid #181816;
+  background: #f7f4ec;
+  color: #141412;
+  border-left: 1.5px solid #141412;
+  border-right: 1.5px solid #141412;
+  transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease;
   -webkit-mask-image:
     radial-gradient(circle 5.5px at 11px 0, transparent 96%, #000 100%),
     radial-gradient(circle 5.5px at 11px 100%, transparent 96%, #000 100%);
@@ -597,9 +645,109 @@
   mask-composite: intersect;
 }
 
+.thermal-ticket.is-style-wave {
+  background: #0b0a14;
+  color: #f2f4fc;
+  border-left-color: rgba(168, 107, 255, 0.38);
+  border-right-color: rgba(168, 107, 255, 0.38);
+}
+
+.thermal-ticket.is-style-bauhaus {
+  background: #f3e9ce;
+  color: #141412;
+}
+
 .ticket-inner-content {
   position: relative;
   padding: 20px 20px 22px;
+}
+
+/* 真实纸张被撕时的动态斜向褶皱折痕层（亮脊 + 暗谷随撕裂应力与方向实时浮现） */
+.ticket-paper-wrinkle {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: calc(var(--tear-stress, 0) * 0.96);
+  background-image:
+    /* 1. 追踪撕裂尖端的局部应力辐射暗谷 */
+    radial-gradient(
+      ellipse 56% 42% at var(--tear-tip-x, 12%) 4%,
+      rgba(16, 14, 12, 0.22) 0%,
+      rgba(255, 255, 255, 0.16) 28%,
+      transparent 66%
+    ),
+    /* 2. 主斜向纸张受拉棱线（亮脊反光 + 紧邻深折暗谷，模拟拉扯绷出的对角褶皱立体凹凸） */
+    linear-gradient(
+      var(--wrinkle-angle, 126deg),
+      transparent 10%,
+      rgba(18, 16, 12, 0.13) 23%,
+      rgba(255, 255, 255, 0.42) 28.5%,
+      rgba(18, 16, 12, 0.18) 34%,
+      transparent 43%,
+      rgba(255, 255, 255, 0.28) 54%,
+      rgba(18, 16, 12, 0.14) 60%,
+      rgba(255, 255, 255, 0.22) 66%,
+      transparent 80%
+    );
+  transition: opacity 0.14s ease;
+}
+
+/* 暗夜声学波纹纸基专属褶皱光影：用柔和滤光银紫棱线呈现暗纸折痕起伏 */
+.thermal-ticket.is-style-wave .ticket-paper-wrinkle {
+  mix-blend-mode: screen;
+  opacity: calc(var(--tear-stress, 0) * 0.72);
+  background-image:
+    radial-gradient(
+      ellipse 56% 42% at var(--tear-tip-x, 12%) 4%,
+      rgba(184, 132, 255, 0.34) 0%,
+      rgba(103, 196, 255, 0.14) 32%,
+      transparent 68%
+    ),
+    linear-gradient(
+      var(--wrinkle-angle, 126deg),
+      transparent 12%,
+      rgba(168, 107, 255, 0.14) 24%,
+      rgba(244, 246, 255, 0.26) 29%,
+      rgba(8, 6, 16, 0.12) 35%,
+      transparent 45%,
+      rgba(110, 190, 255, 0.18) 55%,
+      rgba(244, 246, 255, 0.15) 62%,
+      transparent 78%
+    );
+}
+
+/* 顶部撕裂开口边微卷高光与切口阴影（强化纸张脱离存根时的立体掀开感） */
+.ticket-tear-crease-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 36px;
+  z-index: 6;
+  pointer-events: none;
+  opacity: calc(var(--tear-stress, 0) * 0.9);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(0, 0, 0, 0.12) 22%,
+    transparent 100%
+  );
+  transition: opacity 0.14s ease;
+}
+
+.thermal-ticket.is-style-wave .ticket-tear-crease-top {
+  background: linear-gradient(
+    180deg,
+    rgba(196, 166, 255, 0.34) 0%,
+    rgba(75, 200, 255, 0.1) 28%,
+    transparent 100%
+  );
+}
+
+.ticket-drop-wrapper.is-hand-pulling .ticket-paper-wrinkle,
+.ticket-drop-wrapper.is-hand-pulling .ticket-tear-crease-top {
+  transition: none;
 }
 
 /* 悬停或拉扯时轻盈浮现的手撕提示浮标（不遮挡票面内容与顶部小剪刀） */
@@ -642,9 +790,21 @@
   animation: thermal-feed-smooth 0.74s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* 点击按钮自动裁切时：伴随小剪刀进刀，票纸从左开口同步缓慢掀开并浮现褶皱张力 */
 .ticket-drop-wrapper.is-cutting {
   cursor: default;
   pointer-events: none;
+  animation: ticket-auto-peel 0.46s cubic-bezier(0.24, 0.08, 0.22, 1) forwards;
+}
+
+@keyframes ticket-auto-peel {
+  0% {
+    transform: translate3d(0, 0, 0) rotateZ(0deg) rotateX(0deg) rotateY(0deg) skew(0deg, 0deg);
+  }
+  100% {
+    transform: translate3d(0, 8px, 0) rotateZ(-4.2deg) rotateX(3.5deg) rotateY(7deg)
+      skew(-1.8deg, 0.9deg);
+  }
 }
 
 @keyframes thermal-feed-smooth {
@@ -658,44 +818,55 @@
   }
 }
 
-/* 剪刀滑抵最右后触发的“沿半圆齿孔斜向撕扯脱落”物理动画 */
+/* 齿孔撕通后触发的“方向感知 3D 卷曲顺势脱落”物理动画（往右下撕向右下飘，往左下撕向左下飘） */
 .ticket-drop-wrapper.is-tearing {
   cursor: default;
   pointer-events: none;
-  animation: ticket-tear-off 0.72s cubic-bezier(0.28, 0.08, 0.35, 1) forwards;
+  animation: ticket-tear-off 0.72s cubic-bezier(0.26, 0.08, 0.32, 1) forwards;
 }
 
 @keyframes ticket-tear-off {
   0% {
     transform: translate3d(var(--tear-start-x, 0px), var(--tear-start-y, 0px), 0)
-      rotate(var(--tear-start-rot, 0deg));
+      rotateZ(var(--tear-start-rot, 0deg))
+      rotateY(var(--tear-start-roty, 0deg))
+      skewX(var(--tear-start-skewx, 0deg));
     opacity: 1;
   }
-  28% {
+  30% {
     transform: translate3d(
-        calc(var(--tear-start-x, 0px) + 8px),
-        calc(var(--tear-start-y, 0px) + 14px),
+        calc(var(--tear-start-x, 0px) + var(--tear-dir, 1) * 14px),
+        calc(var(--tear-start-y, 0px) + 18px),
         0
       )
-      rotate(calc(var(--tear-start-rot, 0deg) - 2.4deg));
+      rotateZ(calc(var(--tear-start-rot, 0deg) - var(--tear-dir, 1) * 3.2deg))
+      rotateX(7deg)
+      rotateY(calc(var(--tear-start-roty, 0deg) + var(--tear-dir, 1) * 5deg))
+      skewX(calc(var(--tear-start-skewx, 0deg) - var(--tear-dir, 1) * 1.2deg));
     opacity: 1;
   }
-  60% {
+  65% {
     transform: translate3d(
-        calc(var(--tear-start-x, 0px) + 24px),
-        calc(var(--tear-start-y, 0px) + 46px),
+        calc(var(--tear-start-x, 0px) + var(--tear-dir, 1) * 34px),
+        calc(var(--tear-start-y, 0px) + 58px),
         0
       )
-      rotate(calc(var(--tear-start-rot, 0deg) - 5.8deg));
-    opacity: 0.94;
+      rotateZ(calc(var(--tear-start-rot, 0deg) - var(--tear-dir, 1) * 6.8deg))
+      rotateX(11deg)
+      rotateY(calc(var(--tear-start-roty, 0deg) + var(--tear-dir, 1) * 9deg))
+      skewX(calc(var(--tear-start-skewx, 0deg) * 0.5));
+    opacity: 0.92;
   }
   100% {
     transform: translate3d(
-        calc(var(--tear-start-x, 0px) + 48px),
-        calc(var(--tear-start-y, 0px) + 128px),
+        calc(var(--tear-start-x, 0px) + var(--tear-dir, 1) * 60px),
+        calc(var(--tear-start-y, 0px) + 136px),
         0
       )
-      rotate(calc(var(--tear-start-rot, 0deg) - 9.5deg));
+      rotateZ(calc(var(--tear-start-rot, 0deg) - var(--tear-dir, 1) * 10.5deg))
+      rotateX(14deg)
+      rotateY(calc(var(--tear-start-roty, 0deg) + var(--tear-dir, 1) * 12deg))
+      skewX(0deg);
     opacity: 0;
   }
 }

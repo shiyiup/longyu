@@ -257,11 +257,9 @@ export const ManagementSandbox: React.FC<ManagementSandboxProps> = ({ onJumpToPr
     <section className="station-stage management-stage" aria-label="团队管理力学平衡沙盘">
       <div className="station-header-band">
         <div>
-          <span className="section-code">STATION 02 // 管理力学博弈仪</span>
-          <h2>十年带队实录 · 团队管理“不可能三角”平衡仪</h2>
-          <p>
-            不靠空洞的职级头衔说话，亲手推拉这四根受总资源守恒约束的精密推杆——感受一线带队实战与 AI 提效背景下真实的取舍艺术。
-          </p>
+          <span className="section-code">10年带队实录</span>
+          <h2>团队管理“不可能三角”平衡仪</h2>
+          <p>总资源恒定，拉高任一项都会牵制其余维度——推拉四根推杆，直观感受团队管理中的取舍博弈。</p>
         </div>
 
         <div className="preset-strip">

@@ -1,5 +1,152 @@
 # 版本变更日志
 
+## [0.5.11] - 2026-12-08 18:31
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. **重构纪念票手撕方向感知开口物理模型**（[TicketPrinter.tsx](src/components/TicketPrinter.tsx) & [modules.css](src/styles/modules.css)）：
+     - **往右下方撕**：动态锁定右上未撕齿孔为铰链支点（`transform-origin: 96% 0%`），票面逆时针微旋，**开口从左侧慢慢张开**，红虚线与小剪刀由左向右推进，撕断后顺势向右下方 3D 卷曲飘落；
+     - **往左下方撕**：动态切换左上未撕齿孔为铰链支点（`transform-origin: 4% 0%`），票面顺时针微旋，**开口从右侧慢慢张开**，红虚线由右向左推进且小剪刀水平镜像朝左进刀，撕断后顺势向左下方 3D 卷曲飘落；
+     - 引入向下分量门槛与 32% 进度迟滞防抖锁，防止纯水平滑过误触与中途左右抽风跳变。
+  2. **模拟真实纸张被撕时的三维扭曲与动态褶皱光影**（[TicketPrinter.tsx](src/components/TicketPrinter.tsx) & [modules.css](src/styles/modules.css)）：
+     - 为出纸槽开启 `1120px` 3D 透视场，拉扯过程联动 `rotateX` / `rotateY` 三维翘曲、`skewX` / `skewY` 斜向切变扭曲及方向感知不对称立体投影；
+     - 票面顶层新增动态斜向褶皱折痕层（`.ticket-paper-wrinkle`）与顶部掀口反光层（`.ticket-tear-crease-top`），随撕裂应力浮现亮脊与暗谷折痕，并实时追踪当前撕裂尖端位置移动（明底纸基与暗夜声学波纹纸基分别独立调色）；点击按钮自动裁切同步加入渐张褶皱微弯动效。
+
+## [0.5.10] - 2026-12-08 17:48
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. **按参考图重塑「声学波纹」有机等高线满版版面**（新增共享几何模块 [acousticWaveGeometry.ts](src/engines/acousticWaveGeometry.ts)，同步接入 [TicketPrinter.tsx](src/components/TicketPrinter.tsx) 与 [ticketCanvas.ts](src/engines/ticketCanvas.ts)）：
+     - 以暗夜黑紫氛围光场为底，采用多阶傅里叶谐波叠加与逐层摇曳偏心漂移算法生成 **28 层连续形变冰蓝—丁香紫有机等高线声波雕塑**，局部自然聚拢出绸缎般的立体褶皱；
+     - 在中层叠加标志性加粗纯白微光闭合轮廓环与深邃不规则暗核空腔，并配以冷白轻细无衬线排印（`ACOUSTIC-WAVE` / `SOUND-STYLE`）与黑紫丁香微光圆形印章，屏幕 SVG 与 `760×1140` 高清导出 PNG 100% 同源。
+  2. **彻底消除三套版面切换时的标题位移与票面高度跳动**（[workbench.css](src/styles/workbench.css) & [modules.css](src/styles/modules.css)）：
+     - 将包豪斯顶部三原色条 `.ticket-bh-tribar` 改为绝对定位贴顶（不占文档流高度），消除 7px 整体下沉；
+     - 统一三套风格 `.ticket-head` 恒定高度 `52px`、统一左侧 `3px` 专属色坐标竖标（朱橙红 / 丁香紫 / 朱红）与单行省略号约束，消除标题左右/上下位移；
+     - 统一三套风格的票体左右边框、抬头/底栏分隔线及版画框厚度为 `1.5px`，并锁定访客名行高 `28px` 与交汇议题行高 `26px`，实现三套票面切换 **0px 高度差、零跳动无缝换皮**。
+
+## [0.5.9] - 2026-12-08 16:48
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. **彻底根治「瑞士网格」票面版画缩小为 1/3 的样式类名冲突 Bug**（[TicketPrinter.tsx](src/components/TicketPrinter.tsx) & [workbench.css](src/styles/workbench.css)）：
+     - 查明原 `.ticket-art-box.pattern-grid` 与左侧三列风格选卡容器 `.pattern-grid { display: grid; grid-template-columns: repeat(3, 1fr); }` 发生 CSS 类名撞车，导致瑞士网格 SVG 被挤压在 3 列网格的第 1 格内、周围空出 2/3 红底；
+     - 将艺术视窗风格类名统一隔离为 `.is-art-grid` / `.is-art-wave` / `.is-art-bauhaus`，并将 `.ticket-art-svg` 锁定为 `position: absolute; inset: 0; width: 100%; height: 100%`，确保全部三套版面 100% 满框顶满四边零留白。
+  2. **按参考图重绘「瑞士网格」满版射线切割海报版面**（新增共享几何模块 [swissGridGeometry.ts](src/engines/swissGridGeometry.ts)，同步接入 [TicketPrinter.tsx](src/components/TicketPrinter.tsx) 与 [ticketCanvas.ts](src/engines/ticketCanvas.ts)）：
+     - 还原 1974 年经典瑞士现代主义丝网印刷配色（炽烈朱橙红 `#EE5624` × 深午夜黑 `#090B16` × 暖象牙白 `#EDE7DA`）；
+     - 顶部采用左/中不对称两栏瑞士微排小字与跨栏小写粗体无衬线标题 `swiss grid` / `with longyu atelier`；
+     - 下方主体以共享 Sutherland-Hodgman 半平面精确裁剪算法构建 **10 列 × 6 行精密射线切割矩阵**，58 枚锐利朱橙红楔形斜边直指偏心深黑汇聚黑洞，实时 SVG 预览与 `760×1140` 高清导出 PNG 100% 像素级同源。
+
+## [0.5.8] - 2026-12-08 16:42
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. 为 **AI 实验室（`DECK-02`）全部 8 个可运行实验项目** 自动化录制高清交互式实景动态封面并压制为全端兼容的静音循环 H.264 `.mp4` 短视频（`960×600`、`yuv420p`、`+faststart`，8 条合计仅 `3.8 MB`，存于 `public/media/lab/`）：
+     - `lab-56.mp4`（万象格物：总馆双馆悬停预观 → 步入「千峰青绿」全屏山水拨雾互动，395 KB）；
+     - `lab-53.mp4`（深海图志：发光水母首屏 → 平滑下潜至海域图鉴，766 KB）；
+     - `lab-51.mp4`（视觉风格灵感库：画廊浏览 → 标签筛选即时过滤，796 KB）；
+     - `lab-44.mp4`（前端组件库全解：亮色工作台 → 实时一键换肤暗黑主题，117 KB）；
+     - `lab-37.mp4`（智慧阅读可视化驾驶舱：封面大屏 → 切入数据驾驶舱看板，423 KB）；
+     - `lab-34.mp4`（JIULI 国际 VI 系统：品牌主视觉 → 平滑翻阅色彩规范体系，548 KB）；
+     - `lab-32.mp4`（痕迹：暗黑首屏 → 滑入多维历史折线数据看板，742 KB）；
+     - `lab-30.mp4`（Vibe Coding 急诊室：急诊大厅 → 自动切换「药房」处方页，105 KB）。
+  2. 完成前端动态视频展示与无损兜底接入（[knowledgeBase.ts](src/data/knowledgeBase.ts)、[AiLabViewport.tsx](src/components/viewports/AiLabViewport.tsx)、[ImageLightbox.tsx](src/components/ImageLightbox.tsx)、[viewports.css](src/styles/viewports.css)）：
+     - 预览框优先使用 `<video autoPlay loop muted playsInline preload="metadata" poster={cover} />` 流畅循环播放，原静图作为首帧 `poster` 与加载异常 `onError` 自动回退兜底；
+     - 屏幕顶栏新增绿色呼吸脉冲指示点与「动态实景演示」状态标识；
+     - 全局 Portal 放大灯箱扩展支持 `.mp4/.webm` 视频识别，点击「放大」可全屏循环观看带控制条的高清实景演示；作品档案库 46 件政务作品保持无放大静态保密模式不受影响。
+
+## [0.5.7] - 2026-12-08 16:12
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. 全面重绘活字印票台三套「满版高张力」原创纪念票主视觉版画（[TicketPrinter.tsx](src/components/TicketPrinter.tsx)、[ticketCanvas.ts](src/engines/ticketCanvas.ts) & [workbench.css](src/styles/workbench.css)），消除零散留白、扩充画幅比例至 `340:184` 并实现页面 SVG 与 `760×1140` 高清导出 PNG 100% 像素级同源：
+     - **瑞士网格**：升级为满版红/黑/棉白高对比不对称海报构图，包含跨界反色切割正圆、左下密集水平排线、全幅 6 栏瑞士精密坐标网格与粗排 `GRID` 主字形；
+     - **声学波纹**：升级为满版 13 层 Op-Art 干涉声浪地形场 × 黑胶偏心声压靶心 × 全幅声学频谱均衡器 × 右侧满高朱红「声·韵」竖牌；
+     - **包豪斯几何**：深度吸收参考图精髓纯手工原创 4×2 满版模块化几何切割构图，融合两枚跨四象限反色正圆、黑底平行横/竖条纹、45° 锐利斜切三角与圆拱扇形角块，零多余留白、冲击力拉满。
+
+## [0.5.6] - 2026-12-08 16:07
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. 批量精简全部 46 个作品中的 65 处过长指标数值（[portfolioCatalog.ts](src/data/portfolioCatalog.ts)），全部收束为 2–6 字高信息密度短词（如「企业移动办公」「对话+卡片」「全渠道覆盖」「16:9 宽屏」等），确保三枚指标卡天然单行完整显示。
+  2. 锁定作品指标卡固定高度与单行省略号兜底（[workbench.css](src/styles/workbench.css) & [PortfolioViewport.tsx](src/components/viewports/PortfolioViewport.tsx)）：将 `.metric-box` 锁死为 `60px` 恒定高度、`repeat(3, minmax(0, 1fr))` 均分三列并对标题与数值强制 `text-overflow: ellipsis`（悬停 `title` 可查看完整信息）。
+  3. 锁定「作品档案库」桌面端弹窗恒定视口高度（[viewports.css](src/styles/viewports.css)）：顶部分类横向条固定不滚、下方主展示区独立平稳滚槽，彻底消除切换分类或作品时弹窗外框忽高忽低的跳动感。
+
+## [0.5.5] - 2026-12-08 15:11
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. 精简全站三处核心工位文案，去除冗余引导字样：
+     - 首屏简介（[designerProfile.ts](src/data/designerProfile.ts)）：删除末尾「拖入下方卡匣，开启专属视口。」；
+     - 光学读卡舱（[WorkspaceBoard.tsx](src/components/WorkspaceBoard.tsx)）：大幅精简顶栏与暗槽内部文字，仅保留极简铭牌「光学读卡舱 / NO.01 — 05」与单行提示「拖入下方卡匣，或点击卡片开启」；
+     - 管理平衡仪（[ManagementSandbox.tsx](src/components/ManagementSandbox.tsx)）：顶部标语调整为「10年带队实录」，主标题下简介精简为易懂的单行资源博弈说明；
+     - 活字印票台（[TicketPrinter.tsx](src/components/TicketPrinter.tsx)）：大标题精简为「亲手印一张联名纪念票」，副说明压缩为单行。
+  2. 全面重塑「瑞士网格 / 声学波纹 / 包豪斯几何」三套美术馆级个性联名纪念票面（[TicketPrinter.tsx](src/components/TicketPrinter.tsx)、[ticketCanvas.ts](src/engines/ticketCanvas.ts)、[workbench.css](src/styles/workbench.css)、[modules.css](src/styles/modules.css)）：
+     - **瑞士网格**：象牙棉纸基调 × 左侧朱红坐标竖标 × 12×6 精密网格、四角印刷套准十字标、黄金红圆斜线切面与毫米标尺版画；
+     - **声学波纹**：深曜石黑胶纸基 × 偏心莫尔同心声波干涉环、双轨示波器正弦谐波、频谱均衡柱、朱红声学竖牌与暗夜微光圆形印章；
+     - **包豪斯几何**：复古暖麦黄海报纸 × 顶栏红黄蓝三原色带 × 真实叠印（multiply）三原色几何体、构成主义对角主轴、黑白琴键韵律条与群青反白议题铭牌；
+     - 实时预览与 760×1140 高清下载 PNG 100% 视觉同源，存根纸尾同步随版面切换材质，并在左侧风格选择卡加入三色标预览。
+
+## [0.5.4] - 2026-12-08 14:57
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. 落实作品档案库政务保密展示约束（[PortfolioViewport.tsx](src/components/viewports/PortfolioViewport.tsx) & [viewports.css](src/styles/viewports.css)）：彻底移除「放大原图」按钮、主画框点击放大事件、右下角放大提示、全屏灯箱组件与悬停缩放动效，并为作品封面禁用拖拽与右键菜单。
+  2. 修复移动端竖长封面图被截断问题（[viewports.css](src/styles/viewports.css)）：将主画框 `.pure-artwork-img` 与下方单行 6 格缩略条 `.cat-strip-thumb img` 统一升级为绝对定位等比完整收容（`position: absolute; inset: 0; object-fit: contain`），彻底解决 CSS Grid 隐式行高撑破与 `cover` 裁剪问题，确保竖屏移动端界面完整呈现全貌。
+
+## [0.5.3] - 2026-12-08 12:34
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. 彻底修复笔记配图展示异常问题：
+     - 从 `10_公众号草稿` 找回并压缩补齐了 `note-09`（哪吒 5 模型对比 5 张）与 `note-11`（大妈看得懂的标志 3 张）遗漏的 **8 张实景原图**，统一转为安全英文文件名迁入 `public/media/notes/`（总计 308 张实景配图 100% 齐全）；
+     - 彻底清除 `note-39`（可视化大屏测评）内遗留的 **12 个空地址 `<img src="">` 破图标签**，重新生成 [allNotesPayload.ts](src/data/allNotesPayload.ts) 并完成全量审计（308 有效 / 0 空图 / 0 缺失）；
+     - 取消嵌套滚槽内配图的 `loading="lazy"` 防止懒加载停滞，并在 [NotesReaderViewport.tsx](src/components/viewports/NotesReaderViewport.tsx) 中按 `import.meta.env.BASE_URL` 规范化文内图片路径（兼容开发态与构建态），同时解除 [realNotesData.ts](src/data/realNotesData.ts) 手动模块缓存以保证热更新即时生效，并在 [viewports.css](src/styles/viewports.css) 加固 `.note-rich-html img` 通用展示样式。
+
+## [0.5.2] - 2026-12-08 11:29
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. 完整迁移原始个人网站全部 **61 篇原创笔记**（涵盖工具测评 18 篇、创作实验 13 篇、设计笔记 8 篇、观点随笔 8 篇、实操手记 5 篇、设计快闪 3 篇、实战案例 3 篇、指南科普 3 篇）至独立按需分包数据 [allNotesPayload.ts](src/data/allNotesPayload.ts) 与加载器 [realNotesData.ts](src/data/realNotesData.ts)，自动清洗个别标题编号前缀与草稿占位行。
+  2. 批量高清轻量化压缩迁移全部 **300 张文章实景配图**（含 5 张动态 GIF）至 `public/media/notes/`，总体积由 547.5 MB 优化至 38.58 MB（零缺失），兼顾阅读清晰度与加载流畅度。
+  3. 升级 [NotesReaderViewport.tsx](src/components/viewports/NotesReaderViewport.tsx) 与 [viewports.css](src/styles/viewports.css)：新增 8 大分类带篇数筛选、左栏置顶即时关键词搜索、目录配图计数标识、富文本杂志级排印（标题/对比表格/引用块/列表/话题标签）及**文内配图点击高清放大灯箱**。
+  4. 同步更新 [designerProfile.ts](src/data/designerProfile.ts) 中 `DECK-04` 卡匣计数标识为「61 篇原创笔记」。
+
+## [0.5.1] - 2026-12-08 10:05
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. 重构「设计与 AI 笔记」为**固定高度 × 左右双栏独立滚动阅览室**（[NotesReaderViewport.tsx](src/components/viewports/NotesReaderViewport.tsx) & [viewports.css](src/styles/viewports.css)）：左栏文章目录与右栏文章详情各自拥有独立滚动条且互不干扰，切篇时右栏自动回顶并配备内部吸顶阅读进度栏与快捷切篇按钮；移动端自动切换为顶部横向选篇条 + 下方独立阅读区。
+  2. 彻底修复「AI 工具与开源 Skill 装配舱」切换分类时窗口高度跳动问题（[SkillVaultViewport.tsx](src/components/viewports/SkillVaultViewport.tsx) & [viewports.css](src/styles/viewports.css)）：锁定弹窗恒定视口高度并内置独立滚动舞台，切换「开源 Skill / 亲测工具 / 配方拼装」及展开收起手风琴时外框纹丝不动。
+  3. 全面扩充「配方拼装」为**龙御反模板提示词实战工坊**：新增 4 套源自真实项目的场景范例模板（政企 B 端、消费品包装、暗色态势大屏、互动独立站）、支持自定义改写任务输入、8 枚分组约束积木自由组合，以及右侧实时结构化合成终端与「常见翻车写法 vs 龙御精准写法」避坑对照卡。
+
+## [0.4.6] - 2026-12-07 17:26
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. 重构「AI 工具与开源 Skill 装配舱」为手风琴摊开式精密卷宗布局（[SkillVaultViewport.tsx](src/components/viewports/SkillVaultViewport.tsx) & [viewports.css](src/styles/viewports.css)）：开源 Skill（4 项）与亲测 AI 工具（8 项）均默认展开首项，采用纯网格平滑展开/收起动效与双栏卷宗内构，提示词配方拼装独立为第三标签页。
+  2. 重构「设计与 AI 笔记」为手风琴精选阅读与吸顶常驻标题模式（[NotesReaderViewport.tsx](src/components/viewports/NotesReaderViewport.tsx) & [viewports.css](src/styles/viewports.css)）：打开默认全折叠展示 6 篇代表作标题与简介，点击任意篇目原地摊开全文；滚屏阅读长文时当前文章标题栏自动吸顶常驻顶部，附带实时阅读进度丝线及一键「收起 / 下一篇」操作，彻底解决长文滚到底无法切篇的交互痛点。
+  3. 全面重塑「商业咨询与方法论」为「曜石黑金建筑蓝图指挥舱」（[AdvisoryViewport.tsx](src/components/viewports/AdvisoryViewport.tsx) & [viewports.css](src/styles/viewports.css)）：打造深炭曜石 × 烫金标尺 × 朱红印章高定视觉壳体，新增「传统模式 → 龙御秩序」交付代差标尺、四类共创模式互动剖面工作台（配 4 套专属精密矢量建筑蓝图）与三阶工程闭环轨道。
+
+## [0.4.5] - 2026-12-07 17:06
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. 全面校准全部 46 个作品的项目视觉色板（[portfolioCatalog.ts](src/data/portfolioCatalog.ts)）：通过像素采样聚类直接从每张作品的真实封面 JPG 中精准提取 4 枚主辅色 HEX 值与中文色名，彻底解决原先手工估算色板与真实封面色彩不匹配的问题。
+  2. 大幅压缩项目视觉色板区高度（[PortfolioViewport.tsx](src/components/viewports/PortfolioViewport.tsx) & [workbench.css](src/styles/workbench.css)）：将原本 2×2 双行卡片压平为精炼的单行 4 枚色票条（`grid-template-columns: repeat(4, minmax(0, 1fr))`），总高度减半以上，保留一键点击复制色值与原位绿色反馈。
+
+## [0.4.4] - 2026-12-07 16:03
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. 将「作品档案库」顶部分类从行业业务线全面重塑为**8 大设计专业类型**（[portfolioCatalog.ts](src/data/portfolioCatalog.ts)）：`AI 设计`、`Web 与 B 端 UI`、`移动端 UI`、`可视化大屏`、`VI 与标志系统`、`平面与展陈`、`高定演示视觉`、`设计系统规范`，精选归集 46 件对应学科真实代表作并按设计类型目录存放单张高清封面图。
+  2. 将左侧项目封面切换区改回**单行 6 格超紧凑胶片缩略条**（[PortfolioViewport.tsx](src/components/viewports/PortfolioViewport.tsx) & [viewports.css](src/styles/viewports.css)）：一行精准排布 6 个小封面，彻底解决两行大封面撑高弹窗的问题，色板复位左侧保持左右两栏高度严格齐平，点击任意缩略封面实时联动主画框与右侧项目详述。
+
+## [0.4.3] - 2026-12-07 15:46
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. 全面重构「作品档案库（DECK-01）」为**两级分类联动架构**：
+     - 新增独立数据模块 [portfolioCatalog.ts](src/data/portfolioCatalog.ts)，承袭旧站真实业务分类，梳理为 **8 大业务分类 × 46 个真实精选项目**（信用体系 6 项 / 社会治理 6 项 / 政务营商 6 项 / 大数据大屏 6 项 / 智慧教育 6 项 / 品牌与平面 6 项 / 高定演示 6 项 / 设计系统 4 项），每个项目提取 1 张高清代表封面图存入 `public/media/portfolio/<分类>/`。
+     - 升级 [PortfolioViewport.tsx](src/components/viewports/PortfolioViewport.tsx) 与 [viewports.css](src/styles/viewports.css)：顶部横向标签切换 8 大业务分类，左侧主画框下方改为展示当前分类下 4~6 个具体项目的封面切换网格，点击任意封面同步柔滑联动上方高清大图、全屏灯箱与右侧项目复盘详述及色板。
+  2. 同步更新 [designerProfile.ts](src/data/designerProfile.ts) 中 `DECK-01` 卡片文案与 [README.md](README.md) 介绍为「8 大分类 · 46 件真品」。
+
+## [0.4.2] - 2026-12-07 15:29
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. 彻底修复「AI 实验室」及「作品档案库」横向切换标签栏末项被部分裁剪的问题：
+     - 升级 [scrollCenter.ts](src/utils/scrollCenter.ts) 改用 `getBoundingClientRect` 精准计算横向偏移，并对首张/末张卡片取消 14px 容差短路，点击最后一张必完整滚满至 `maxScroll`；
+     - 在 [viewports.css](src/styles/viewports.css) 为 `.lab-rail-chip` 与 `.filmstrip-chip` 锁定等宽防撑宽边界（`width / max-width / min-width: 0 / overflow: hidden`），在横向滚条末端补充右侧安全缓冲留白（含光晕不裁切），并移除移动端干扰末项滚动的 `scroll-snap-align: start`。
+
+## [0.4.1] - 2026-12-07 15:08
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. 精简并压低「AI 实验室」视口顶部区域高度（[AiLabViewport.tsx](src/components/viewports/AiLabViewport.tsx) & [viewports.css](src/styles/viewports.css)）：移除顶部冗余英文眉题与含内部编号的长段说明，仅保留核心主标题与一行简明介绍，收紧上下间距与按钮高度，让横向项目卡片条与实景画面更靠上呈现。
+
 ## [0.3.1] - 2026-12-05 18:36
 - **变更人**：UIUX-Xuyl
 - **变更内容**：

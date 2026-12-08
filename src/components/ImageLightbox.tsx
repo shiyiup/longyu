@@ -12,6 +12,7 @@ export interface LightboxOriginRect {
 
 interface ImageLightboxProps {
   src: string | null;
+  poster?: string;
   alt: string;
   caption?: string;
   originRect?: LightboxOriginRect | null;
@@ -27,6 +28,7 @@ interface ImageLightboxProps {
  */
 export const ImageLightbox: React.FC<ImageLightboxProps> = ({
   src,
+  poster,
   alt,
   caption,
   originRect,
@@ -150,7 +152,20 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
           }
         }}
       >
-        <img src={src} alt={alt} className="global-lightbox-img" />
+        {/\.(mp4|webm)(\?.*)?$/i.test(src) ? (
+          <video
+            src={src}
+            poster={poster}
+            autoPlay
+            loop
+            muted
+            playsInline
+            controls
+            className="global-lightbox-img"
+          />
+        ) : (
+          <img src={src} alt={alt} className="global-lightbox-img" />
+        )}
       </div>
 
       <p className="global-lightbox-hint" onClick={(e) => e.stopPropagation()}>

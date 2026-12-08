@@ -1374,51 +1374,58 @@
 }
 
 .swatch-lab {
-  margin-top: 16px;
+  margin-top: 10px;
 }
 
 .swatch-lab-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
-  margin-bottom: 8px;
+  font-size: 11px;
+  margin-bottom: 6px;
 }
 
 .swatch-lab-head span {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--accent-blue);
 }
 
+/* 4 枚项目色票严格压缩为单行紧凑排布 */
 .swatch-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .swatch-card {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
+  gap: 6px;
+  min-width: 0;
+  padding: 5px 7px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--rhythm-radius);
   background: var(--bg-desk);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, transform 0.14s ease;
 }
 
 .swatch-card:hover {
   border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.swatch-card.is-copied {
+  border-color: #0f9d68;
 }
 
 .swatch-chip {
-  width: 30px;
-  height: 30px;
-  border-radius: 4px;
-  border: 1px solid rgba(0, 0, 0, 0.16);
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.18);
   flex-shrink: 0;
 }
 
@@ -1429,21 +1436,51 @@
 
 .swatch-info strong {
   display: block;
-  font-size: 12px;
+  font-size: 10.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .swatch-info em {
   display: block;
+  margin-top: 1px;
   font-style: normal;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 9.5px;
+  line-height: 1.2;
   color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.swatch-info small {
-  display: block;
-  font-size: 10px;
-  color: var(--ink-muted);
+.swatch-copy-icon {
+  flex-shrink: 0;
+  color: #0f9d68;
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 520px) {
+  .swatch-card {
+    padding: 4px 5px;
+    gap: 4px;
+  }
+
+  .swatch-chip {
+    width: 16px;
+    height: 16px;
+  }
+
+  .swatch-info strong {
+    display: none;
+  }
+
+  .swatch-info em {
+    font-size: 9px;
+  }
 }
 
 .case-meta-row {
@@ -1479,29 +1516,43 @@
 .case-metrics {
   margin-top: 16px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
 .metric-box {
-  padding: 10px 12px;
+  height: 60px;
+  min-width: 0;
+  padding: 9px 11px;
   background: var(--bg-panel);
   border: 1px solid var(--border-subtle);
   border-radius: var(--rhythm-radius);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
 }
 
 .metric-box span {
   display: block;
   font-size: 11px;
+  line-height: 1.3;
   color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .metric-box strong {
   display: block;
-  margin-top: 4px;
+  margin-top: 3px;
   font-family: var(--font-mono);
-  font-size: 18px;
+  font-size: 15px;
+  line-height: 1.3;
   color: var(--accent-red);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .case-breakdown {
@@ -2124,157 +2175,164 @@
   box-shadow: 0 0 8px #23d18b;
 }
 
+/* 左侧三套风格卡顶部微型色标条 */
+.pattern-swatch-bar {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 6px;
+}
+
+.pattern-swatch-bar i {
+  flex: 1;
+  height: 4px;
+  border-radius: 1px;
+  border: 0.5px solid rgba(24, 24, 22, 0.22);
+}
+
+/* 包豪斯专属顶部三原色通栏色带（绝对定位贴顶，不占据文档流高度，杜绝切换风格时票面下沉跳动） */
+.ticket-bh-tribar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 42fr 34fr 24fr;
+  height: 6px;
+  width: 100%;
+  pointer-events: none;
+}
+
+.ticket-bh-tribar .bh-c-blue {
+  background: #0b66d4;
+}
+
+.ticket-bh-tribar .bh-c-red {
+  background: #ee2b2b;
+}
+
+.ticket-bh-tribar .bh-c-yellow {
+  background: #f5bc1d;
+}
+
+/* 三套风格统一锁定标题栏高度、边框厚度与左侧坐标竖标占位，切换零跳动 */
 .ticket-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  padding-bottom: 12px;
+  gap: 10px;
+  height: 52px;
+  box-sizing: border-box;
+  padding-bottom: 11px;
   border-bottom: 1.5px dashed #8a867c;
+}
+
+.ticket-head-brand {
+  min-width: 0;
+  flex: 1;
+  padding-left: 10px;
+  border-left: 3px solid #ee5624;
+  transition: border-color 0.24s ease;
+}
+
+.thermal-ticket.is-style-wave .ticket-head-brand {
+  border-left-color: #a86bff;
+}
+
+.thermal-ticket.is-style-bauhaus .ticket-head-brand {
+  border-left-color: #ee2b2b;
+}
+
+.thermal-ticket.is-style-wave .ticket-head {
+  border-bottom-color: rgba(168, 107, 255, 0.32);
+}
+
+.thermal-ticket.is-style-bauhaus .ticket-head {
+  border-bottom: 1.5px solid #141412;
 }
 
 .ticket-head h3 {
   font-family: var(--font-serif);
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ticket-head span {
   display: block;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 9.5px;
+  line-height: 1.3;
   color: #6b6860;
-  margin-top: 2px;
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.thermal-ticket.is-style-wave .ticket-head span {
+  color: #9b99b5;
 }
 
 .ticket-edition {
-  padding: 2px 7px;
-  border: 1px solid #181816;
-  font-weight: 700;
-  color: #181816 !important;
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border: 1.5px solid #141412;
+  font-weight: 800;
+  color: #141412 !important;
+  letter-spacing: 0.04em;
 }
 
+.thermal-ticket.is-style-wave .ticket-edition {
+  border-color: #8e7bff;
+  background: rgba(142, 123, 255, 0.16);
+  color: #b5a6ff !important;
+}
+
+.thermal-ticket.is-style-bauhaus .ticket-edition {
+  border-color: #141412;
+  background: #141412;
+  color: #e8a817 !important;
+}
+
+/* 三套大师级满版精密矢量主视觉版画视窗（340:184 恒定比例与统一 1.5px 边框，杜绝切换高度差） */
 .ticket-art-box {
-  margin: 12px 0;
-  height: 118px;
-  border: 1.5px solid #181816;
-  background: #eae4d7;
+  margin: 13px 0;
+  width: 100%;
+  aspect-ratio: 340 / 184;
+  box-sizing: border-box;
+  border: 1.5px solid #090b16;
+  background: #ee5624;
   position: relative;
+  display: block;
   overflow: hidden;
-  display: grid;
-  place-items: center;
 }
 
-.art-grid-motif {
+.ticket-art-box.is-art-grid {
+  background: #ee5624;
+  border-color: #090b16;
+}
+
+.ticket-art-box.is-art-wave {
+  background: #05050a;
+  border-color: rgba(168, 107, 255, 0.48);
+}
+
+.ticket-art-box.is-art-bauhaus {
+  background: #f5bc1d;
+  border-color: #121210;
+}
+
+.ticket-art-svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  background-image:
-    linear-gradient(to right, rgba(24, 24, 22, 0.16) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(24, 24, 22, 0.16) 1px, transparent 1px);
-  background-size: 18px 18px;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-}
-
-.motif-circle {
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  background: #e53e24;
-}
-
-.motif-frame {
-  padding: 14px 20px;
-  border: 3px solid #1a4bff;
-  font-family: var(--font-mono);
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.art-wave-motif {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-right: 26px;
-}
-
-.wave-ring {
-  position: absolute;
-  left: 34px;
-  border-radius: 50%;
-  border: 2px solid #181816;
-}
-
-.wave-ring.r1 {
-  width: 48px;
-  height: 48px;
-}
-
-.wave-ring.r2 {
-  width: 96px;
-  height: 96px;
-}
-
-.wave-ring.r3 {
-  width: 148px;
-  height: 148px;
-}
-
-.wave-block {
-  position: relative;
-  z-index: 2;
-  width: 72px;
-  height: 96px;
-  background: #e53e24;
-  color: #f6f3eb;
-  font-family: var(--font-serif);
-  font-size: 32px;
-  font-weight: 900;
-  display: grid;
-  place-items: center;
-}
-
-.art-bauhaus-motif {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-}
-
-.bh-tri {
-  position: absolute;
-  left: 22px;
-  bottom: 10px;
-  width: 0;
-  height: 0;
-  border-left: 62px solid transparent;
-  border-right: 62px solid transparent;
-  border-bottom: 106px solid #1a4bff;
-}
-
-.bh-dot {
-  position: absolute;
-  right: 34px;
-  top: 16px;
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  background: #e53e24;
-}
-
-.bh-bar {
-  position: relative;
-  z-index: 2;
-  padding: 5px 14px;
-  background: #181816;
-  color: #f6f3eb;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
+  display: block;
+  animation: vp-detail-reveal 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ticket-guest-block {
@@ -2285,27 +2343,63 @@
 
 .ticket-field label {
   display: block;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
   color: #6b6860;
+  letter-spacing: 0.04em;
+}
+
+.thermal-ticket.is-style-wave .ticket-field label {
+  color: #8c96a6;
 }
 
 .ticket-field strong {
+  display: block;
+  margin-top: 2px;
   font-size: 22px;
   font-weight: 900;
+  line-height: 28px;
+  height: 28px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
+/* 三套风格统一锁定议题行高度为 26px，消除包豪斯色块 padding 导致的纵向高度跳动 */
 .ticket-topic-val {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  line-height: 26px;
+  margin-top: 3px;
   font-style: normal;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 800;
   color: #1a4bff;
+  white-space: nowrap;
+}
+
+.thermal-ticket.is-style-wave .ticket-topic-val {
+  color: #67c4ff;
+}
+
+.thermal-ticket.is-style-bauhaus .ticket-topic-val {
+  padding: 0 10px;
+  background: #1846c8;
+  color: #f3e9ce;
 }
 
 .ticket-quote {
   margin-top: 12px;
   font-family: var(--font-serif);
   font-size: 12px;
+  line-height: 1.5;
   color: #46443e;
+}
+
+.thermal-ticket.is-style-wave .ticket-quote {
+  color: #b4b2cc;
 }
 
 .ticket-footer-meta {
@@ -2316,7 +2410,20 @@
   justify-content: space-between;
   align-items: flex-end;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
+  gap: 8px;
+}
+
+.thermal-ticket.is-style-wave .ticket-footer-meta {
+  border-top-color: rgba(168, 107, 255, 0.3);
+}
+
+.thermal-ticket.is-style-wave .ticket-footer-meta small {
+  color: #9b99b5;
+}
+
+.thermal-ticket.is-style-bauhaus .ticket-footer-meta {
+  border-top: 1.5px solid #141412;
 }
 
 .ticket-footer-meta span,
@@ -2327,36 +2434,73 @@
 .ticket-barcode {
   width: 74px;
   height: 26px;
-  background: repeating-linear-gradient(to right,
-      #181816 0px,
-      #181816 2px,
-      transparent 2px,
-      transparent 4px,
-      #181816 4px,
-      #181816 7px,
-      transparent 7px,
-      transparent 9px);
+  flex-shrink: 0;
+  background: repeating-linear-gradient(
+    to right,
+    #141412 0px,
+    #141412 2px,
+    transparent 2px,
+    transparent 4px,
+    #141412 4px,
+    #141412 7px,
+    transparent 7px,
+    transparent 9px
+  );
+}
+
+.thermal-ticket.is-style-wave .ticket-barcode {
+  background: repeating-linear-gradient(
+    to right,
+    rgba(242, 244, 248, 0.84) 0px,
+    rgba(242, 244, 248, 0.84) 2px,
+    transparent 2px,
+    transparent 4px,
+    rgba(242, 244, 248, 0.84) 4px,
+    rgba(242, 244, 248, 0.84) 7px,
+    transparent 7px,
+    transparent 9px
+  );
 }
 
 .ticket-seal-stamp {
   position: absolute;
-  right: 22px;
-  bottom: 102px;
-  width: 68px;
-  height: 68px;
+  right: 20px;
+  bottom: 98px;
+  width: 66px;
+  height: 66px;
   border: 3px solid #e53e24;
   color: #e53e24;
   font-family: var(--font-serif);
   font-weight: 900;
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1.05;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   transform: rotate(-11deg);
-  background: rgba(246, 243, 235, 0.72);
-  box-shadow: inset 0 0 0 2px #f6f3eb, inset 0 0 0 3.5px #e53e24;
+  background: rgba(247, 244, 236, 0.78);
+  box-shadow: inset 0 0 0 2px #f7f4ec, inset 0 0 0 3.5px #e53e24;
+  pointer-events: none;
+}
+
+/* 声学波纹专属暗底圆形发光丁香紫印章 */
+.ticket-seal-stamp.is-style-wave {
+  border-radius: 50%;
+  border-color: #b874ff;
+  color: #c58cff;
+  background: rgba(11, 10, 20, 0.86);
+  box-shadow:
+    inset 0 0 0 2px #0b0a14,
+    inset 0 0 0 3.5px #b874ff,
+    0 0 18px rgba(168, 107, 255, 0.36);
+}
+
+.ticket-seal-stamp.is-style-bauhaus {
+  border-color: #df3622;
+  color: #df3622;
+  background: rgba(243, 233, 206, 0.82);
+  box-shadow: inset 0 0 0 2px #f3e9ce, inset 0 0 0 3.5px #df3622;
 }
 
 .btn-save-ticket {

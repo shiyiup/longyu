@@ -1,53 +1,51 @@
 import React, { useRef, useState } from 'react';
-import { Check, Copy, Expand } from 'lucide-react';
-import { PROJECT_CASES } from '../../data/designerProfile';
+import { Check } from 'lucide-react';
+import { PORTFOLIO_CATEGORIES } from '../../data/portfolioCatalog';
 import { soundEngine } from '../../engines/soundEngine';
 import { smartCenterHorizontalItem } from '../../utils/scrollCenter';
-import { ImageLightbox, LightboxOriginRect } from '../ImageLightbox';
 
 interface PortfolioViewportProps {
   onJumpToPrinter: () => void;
 }
 
 /**
- * 视口 01：作品档案库（10 个跨行业真实代表作 × 点击智能居中单行条 × 纯净高清画廊）
- * 说明：
- *   - 去掉冗余左右按钮与滚动条，仅需点击任意作品卡即智能平滑居中；首尾卡片自然贴边停靠；
- *   - 点击预览图通过全局 Portal 灯箱完整无裁剪放大，点击空白或返回先退回本视口弹窗，层级清晰。
+ * 视口 01：作品档案库（8 大设计专业类型 × 单行 6 格紧凑项目封面条 × 右侧项目详述联动）
+ * 交互与保密架构：
+ *   1. 顶部横向单行标签条按设计专业分类（AI 设计 / Web 与 B 端 UI / 移动端 UI / 可视化大屏 / VI 与标志系统 / 平面与展陈 / 高定演示视觉 / 设计系统规范）；
+ *   2. 左侧主画框与下方单行 6 格缩略封面条均采用完整等比收容展示（不裁剪移动端竖长界面），点击任意小封面实时联动主图、色板与右侧项目详情；
+ *   3. 涉密政务与政企项目严格禁用大图灯箱放大、放大按钮及拖拽/右键保存交互。
  */
 export const PortfolioViewport: React.FC<PortfolioViewportProps> = ({ onJumpToPrinter }) => {
   const stripRef = useRef<HTMLDivElement | null>(null);
-  const stageImgRef = useRef<HTMLImageElement | null>(null);
 
-  const [activeId, setActiveId] = useState(PROJECT_CASES[0].id);
-  const [activeImgIdx, setActiveImgIdx] = useState(0);
-  const [slideDir, setSlideDir] = useState<'next' | 'prev'>('next');
+  const [activeCatId, setActiveCatId] = useState(PORTFOLIO_CATEGORIES[0].id);
+  const [activeProjectIdx, setActiveProjectIdx] = useState(0);
+  const [catSlideDir, setCatSlideDir] = useState<'next' | 'prev'>('next');
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
-  const [lightbox, setLightbox] = useState<{ src: string; origin: LightboxOriginRect | null } | null>(null);
 
-  const project = PROJECT_CASES.find((item) => item.id === activeId) ?? PROJECT_CASES[0];
-  const currentImgSrc = project.gallery[activeImgIdx] ?? project.gallery[0];
+  const activeCategory =
+    PORTFOLIO_CATEGORIES.find((cat) => cat.id === activeCatId) ?? PORTFOLIO_CATEGORIES[0];
+  const project = activeCategory.projects[activeProjectIdx] ?? activeCategory.projects[0];
 
-  const handleSelectCase = (id: string, idx: number, el: HTMLButtonElement) => {
+  /** 切换一级设计专业类型：智能居中标签并默认聚焦该类型首个代表项目 */
+  const handleSelectCategory = (catId: string, idx: number, el: HTMLButtonElement) => {
     soundEngine.playDetent(idx % 3);
     smartCenterHorizontalItem(stripRef.current, el);
-    if (id !== activeId) {
-      const prevIdx = PROJECT_CASES.findIndex((item) => item.id === activeId);
-      setSlideDir(idx >= prevIdx ? 'next' : 'prev');
-      setActiveId(id);
-      setActiveImgIdx(0);
+    if (catId !== activeCatId) {
+      const prevIdx = PORTFOLIO_CATEGORIES.findIndex((c) => c.id === activeCatId);
+      setCatSlideDir(idx >= prevIdx ? 'next' : 'prev');
+      setActiveCatId(catId);
+      setActiveProjectIdx(0);
+      setCopiedHex(null);
     }
   };
 
-  const handleOpenLightbox = () => {
-    soundEngine.playDetent(1);
-    const rect = stageImgRef.current?.getBoundingClientRect();
-    setLightbox({
-      src: currentImgSrc,
-      origin: rect
-        ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
-        : null,
-    });
+  /** 点击下方单行紧凑缩略封面：联动切换主画框、色板与右侧项目详述 */
+  const handleSelectProject = (idx: number) => {
+    if (idx === activeProjectIdx) return;
+    soundEngine.playDetent(idx % 3);
+    setActiveProjectIdx(idx);
+    setCopiedHex(null);
   };
 
   const handleCopySwatch = (hex: string) => {
@@ -61,126 +59,131 @@ export const PortfolioViewport: React.FC<PortfolioViewportProps> = ({ onJumpToPr
 
   return (
     <div className="vp-portfolio">
-      {/* 顶部纯净单行卡片条：无按钮无丑陋滚动条，点击任意卡片自动智能居中 */}
+      {/* 一级横向设计专业分类标签栏：智能平滑居中，首尾完整无裁剪 */}
       <div className="filmstrip-clean-wrap">
         <div
           className="filmstrip-single-row is-clean-strip"
           ref={stripRef}
           role="tablist"
-          aria-label="点击切换10个跨行业代表作"
+          aria-label="点击切换8大设计专业分类"
         >
-          {PROJECT_CASES.map((item, idx) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={item.id === activeId}
-              className={`filmstrip-chip ${item.id === activeId ? 'is-active' : ''}`}
-              onClick={(e) => handleSelectCase(item.id, idx, e.currentTarget)}
-            >
-              <em>{item.serial}</em>
-              <strong>{item.industry}</strong>
-              <span>{item.title.split('·')[0]}</span>
-            </button>
-          ))}
+          {PORTFOLIO_CATEGORIES.map((cat, idx) => {
+            const isActive = cat.id === activeCategory.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={`filmstrip-chip ${isActive ? 'is-active' : ''}`}
+                onClick={(e) => handleSelectCategory(cat.id, idx, e.currentTarget)}
+              >
+                <div className="cat-chip-top">
+                  <em>{cat.code}</em>
+                  <span className="cat-chip-count">{cat.projects.length} 项</span>
+                </div>
+                <strong>{cat.name}</strong>
+                <span>{cat.tagline}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* 下方双栏：方向感知渐进淡入转场，告别生硬硬切 */}
+      {/* 主展示双栏：左侧完整无裁剪封面 + 单行 6 格项目封面条 + 色板；右侧随所选项目封面实时联动 */}
       <div
-        key={project.id}
-        className={`inspector-grid vp-stage-transition is-dir-${slideDir}`}
+        key={activeCategory.id}
+        className={`inspector-grid vp-stage-transition is-dir-${catSlideDir}`}
       >
         <div className="inspector-visual-col vp-stagger-media">
           <div className="mode-banner">
             <span>
-              {project.industry} · {project.category}
+              {activeCategory.name} · {project.domainTag}
             </span>
             <strong>
-              视图 0{activeImgIdx + 1} / 0{project.gallery.length}
+              项目 0{activeProjectIdx + 1} / 0{activeCategory.projects.length}
             </strong>
-            <button
-              type="button"
-              className="btn-zoom-photo"
-              onClick={handleOpenLightbox}
-              title="全屏查看高清原图"
-            >
-              <Expand size={12} /> 放大原图
-            </button>
           </div>
 
           <div
             className="pure-gallery-stage"
-            role="button"
-            tabIndex={0}
-            onClick={handleOpenLightbox}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') handleOpenLightbox();
-            }}
-            title="点击全屏完整查看高清原图"
+            onContextMenu={(e) => e.preventDefault()}
           >
             <img
-              key={currentImgSrc}
-              ref={stageImgRef}
-              src={currentImgSrc}
+              key={project.id}
+              src={project.cover}
               alt={project.title}
+              draggable={false}
               className="pure-artwork-img is-photo-soft-in"
             />
-            <span className="pure-stage-hint">点击全屏看原图</span>
           </div>
 
-          {project.gallery.length > 1 && (
-            <div className="gallery-thumb-strip">
-              {project.gallery.map((src, i) => (
+          {/* 单行 6 格超紧凑项目封面胶片条：完整等比呈现不截断，点击即可联动切换右侧作品详情 */}
+          <div
+            className="cat-project-strip"
+            role="listbox"
+            aria-label={`${activeCategory.name}精选项目封面`}
+          >
+            {activeCategory.projects.map((item, idx) => {
+              const selected = idx === activeProjectIdx;
+              return (
                 <button
-                  key={src}
+                  key={item.id}
                   type="button"
-                  className={`gallery-thumb-btn ${i === activeImgIdx ? 'is-active' : ''}`}
-                  onClick={() => {
-                    soundEngine.playDetent(i);
-                    setActiveImgIdx(i);
-                  }}
+                  role="option"
+                  aria-selected={selected}
+                  className={`cat-strip-thumb ${selected ? 'is-active' : ''}`}
+                  onClick={() => handleSelectProject(idx)}
+                  onContextMenu={(e) => e.preventDefault()}
+                  title={`${item.title}（${item.year}）`}
                 >
-                  <img src={src} alt={`${project.title} 视图 ${i + 1}`} />
-                  <span>0{i + 1}</span>
+                  <img src={item.cover} alt={item.title} draggable={false} />
+                  <span className="cat-strip-idx">0{idx + 1}</span>
                 </button>
-              ))}
-            </div>
-          )}
+              );
+            })}
+          </div>
 
+          {/* 单行 4 枚精简项目色板（100% 源自当前封面真实像素，点击即复制色值） */}
           <div className="swatch-lab">
             <div className="swatch-lab-head">
-              <strong>{project.inspection.swatchTitle}</strong>
-              <span>{copiedHex ? `已复制 ${copiedHex}` : project.inspection.swatchSub}</span>
+              <strong>封面实测色板 · 点击复制</strong>
+              <span>{copiedHex ? `已复制 ${copiedHex}` : '源自封面真实主辅色'}</span>
             </div>
             <div className="swatch-grid">
-              {project.swatches.map((sw) => (
-                <button
-                  key={sw.hex}
-                  type="button"
-                  className="swatch-card"
-                  onClick={() => handleCopySwatch(sw.hex)}
-                >
-                  <span className="swatch-chip" style={{ backgroundColor: sw.hex }} />
-                  <div className="swatch-info">
-                    <strong>{sw.name}</strong>
-                    <em>{sw.hex}</em>
-                    <small>{sw.meta}</small>
-                  </div>
-                  <span className="swatch-copy-icon">
-                    {copiedHex === sw.hex ? <Check size={13} /> : <Copy size={13} />}
-                  </span>
-                </button>
-              ))}
+              {project.swatches.map((sw) => {
+                const isCopied = copiedHex === sw.hex;
+                return (
+                  <button
+                    key={sw.hex}
+                    type="button"
+                    className={`swatch-card ${isCopied ? 'is-copied' : ''}`}
+                    onClick={() => handleCopySwatch(sw.hex)}
+                    title={`点击复制 ${sw.name} ${sw.hex}（${sw.meta}）`}
+                  >
+                    <span className="swatch-chip" style={{ backgroundColor: sw.hex }} />
+                    <div className="swatch-info">
+                      <strong>{sw.name}</strong>
+                      <em>{isCopied ? '已复制' : sw.hex}</em>
+                    </div>
+                    {isCopied && (
+                      <span className="swatch-copy-icon">
+                        <Check size={11} />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
 
-        <div className="inspector-content-col vp-stagger-copy">
+        {/* 右栏：随所选项目封面平滑联动的项目复盘详述 */}
+        <div key={project.id} className="inspector-content-col is-detail-soft-in">
           <div className="case-meta-row">
             <span>{project.year}</span>
-            <span>{project.industry}</span>
-            <span>{project.category}</span>
+            <span>{activeCategory.name}</span>
+            <span>{project.domainTag}</span>
           </div>
           <h2>{project.title}</h2>
           <p className="case-subtitle">
@@ -190,7 +193,11 @@ export const PortfolioViewport: React.FC<PortfolioViewportProps> = ({ onJumpToPr
 
           <div className="case-metrics">
             {project.metrics.map((metric) => (
-              <div key={metric.label} className="metric-box">
+              <div
+                key={metric.label}
+                className="metric-box"
+                title={`${metric.label}：${metric.value}`}
+              >
                 <span>{metric.label}</span>
                 <strong>{metric.value}</strong>
               </div>
@@ -216,15 +223,6 @@ export const PortfolioViewport: React.FC<PortfolioViewportProps> = ({ onJumpToPr
           </div>
         </div>
       </div>
-
-      {/* 全局 Portal 无裁剪看片灯箱（逐层返回，绝不误退工作台） */}
-      <ImageLightbox
-        src={lightbox?.src ?? null}
-        alt={project.title}
-        caption={`${project.serial} · ${project.title}（视图 0${activeImgIdx + 1} / 0${project.gallery.length}）`}
-        originRect={lightbox?.origin}
-        onClose={() => setLightbox(null)}
-      />
     </div>
   );
 };

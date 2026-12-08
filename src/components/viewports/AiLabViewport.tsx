@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Code2, Expand, ExternalLink, FlaskConical, Github, Sparkles } from 'lucide-react';
+import { Code2, Expand, ExternalLink, Github, Sparkles } from 'lucide-react';
 import { AI_LAB_EXPERIMENTS } from '../../data/knowledgeBase';
 import { soundEngine } from '../../engines/soundEngine';
 import { smartCenterHorizontalItem } from '../../utils/scrollCenter';
@@ -17,14 +17,20 @@ interface AiLabViewportProps {
  */
 export const AiLabViewport: React.FC<AiLabViewportProps> = ({ onJumpToPrinter }) => {
   const railRef = useRef<HTMLDivElement | null>(null);
-  const coverImgRef = useRef<HTMLImageElement | null>(null);
+  const mediaBoxRef = useRef<HTMLDivElement | null>(null);
 
   const [selectedId, setSelectedId] = useState(AI_LAB_EXPERIMENTS[0].id);
   const [slideDir, setSlideDir] = useState<'next' | 'prev'>('next');
-  const [lightbox, setLightbox] = useState<{ src: string; origin: LightboxOriginRect | null } | null>(null);
+  const [videoFailedIds, setVideoFailedIds] = useState<Record<string, boolean>>({});
+  const [lightbox, setLightbox] = useState<{
+    src: string;
+    poster?: string;
+    origin: LightboxOriginRect | null;
+  } | null>(null);
   const [pendingNotice, setPendingNotice] = useState<string | null>(null);
 
   const activeExp = AI_LAB_EXPERIMENTS.find((e) => e.id === selectedId) ?? AI_LAB_EXPERIMENTS[0];
+  const useLiveVideo = Boolean(activeExp.coverVideo && !videoFailedIds[activeExp.id]);
 
   const handleSelectExp = (id: string, idx: number, el: HTMLButtonElement) => {
     soundEngine.playDetent(idx % 3);
@@ -48,9 +54,10 @@ export const AiLabViewport: React.FC<AiLabViewportProps> = ({ onJumpToPrinter })
 
   const handleOpenLightbox = () => {
     soundEngine.playDetent(1);
-    const rect = coverImgRef.current?.getBoundingClientRect();
+    const rect = mediaBoxRef.current?.getBoundingClientRect();
     setLightbox({
-      src: activeExp.cover,
+      src: useLiveVideo && activeExp.coverVideo ? activeExp.coverVideo : activeExp.cover,
+      poster: activeExp.cover,
       origin: rect
         ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
         : null,
@@ -60,14 +67,9 @@ export const AiLabViewport: React.FC<AiLabViewportProps> = ({ onJumpToPrinter })
   return (
     <div className="vp-ailab">
       <div className="lab-header-bar">
-        <div>
-          <span className="lab-kicker">
-            <FlaskConical size={13} /> AI LABORATORY // 精选 8 个真实 AI 编程实验项目
-          </span>
+        <div className="lab-header-copy">
           <h2>用 AI 编程把每一个脑洞直接做成可运行的网页真品</h2>
-          <p>
-            按从新到旧收录自本地 AI 实验室的 8 个代表性实验（56 / 53 / 51 / 44 / 37 / 34 / 32 / 30），覆盖数字互动艺术馆、深海潜航、策展白视觉库、组件百科、书香驾驶舱、互动品牌 VI 与数据艺术。
-          </p>
+          <p>收录互动艺术、数据可视化、组件百科与品牌系统等 8 个可交互实验。</p>
         </div>
         <button type="button" className="btn-lab-accent" onClick={onJumpToPrinter}>
           <Sparkles size={14} /> 探讨 AI 产品共创
@@ -120,7 +122,10 @@ export const AiLabViewport: React.FC<AiLabViewportProps> = ({ onJumpToPrinter })
                 <i />
                 <i />
               </div>
-              <span>{activeExp.code} // 实景界面截屏</span>
+              <span className="lab-bezel-title">
+                {useLiveVideo && <i className="lab-live-pulse" aria-hidden="true" />}
+                {activeExp.code} // {useLiveVideo ? '动态实景演示' : '实景界面截屏'}
+              </span>
               <button
                 type="button"
                 className="lab-zoom-btn"
@@ -131,6 +136,7 @@ export const AiLabViewport: React.FC<AiLabViewportProps> = ({ onJumpToPrinter })
             </div>
 
             <div
+              ref={mediaBoxRef}
               className="lab-screen-frame"
               role="button"
               tabIndex={0}
@@ -138,14 +144,30 @@ export const AiLabViewport: React.FC<AiLabViewportProps> = ({ onJumpToPrinter })
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') handleOpenLightbox();
               }}
-              title="点击全屏完整查看项目实景界面"
+              title="点击全屏查看项目动态实景"
             >
-              <img
-                ref={coverImgRef}
-                src={activeExp.cover}
-                alt={activeExp.name}
-                className="lab-cover-img"
-              />
+              {useLiveVideo ? (
+                <video
+                  key={activeExp.coverVideo}
+                  src={activeExp.coverVideo}
+                  poster={activeExp.cover}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="metadata"
+                  className="lab-cover-img"
+                  onError={() =>
+                    setVideoFailedIds((prev) => ({ ...prev, [activeExp.id]: true }))
+                  }
+                />
+              ) : (
+                <img
+                  src={activeExp.cover}
+                  alt={activeExp.name}
+                  className="lab-cover-img"
+                />
+              )}
             </div>
           </div>
         </div>
@@ -245,9 +267,10 @@ export const AiLabViewport: React.FC<AiLabViewportProps> = ({ onJumpToPrinter })
         </div>
       </div>
 
-      {/* 全局 Portal 无裁剪看片灯箱（逐层返回） */}
+      {/* 全局 Portal 无裁剪看片/播片灯箱（逐层返回） */}
       <ImageLightbox
         src={lightbox?.src ?? null}
+        poster={lightbox?.poster}
         alt={activeExp.name}
         caption={`${activeExp.code} · ${activeExp.name}`}
         originRect={lightbox?.origin}

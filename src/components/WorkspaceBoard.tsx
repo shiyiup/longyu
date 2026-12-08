@@ -739,13 +739,13 @@ export const WorkspaceBoard: React.FC<WorkspaceBoardProps> = ({
                 <i className={`bay-led led-locked ${slotLocked ? 'is-on' : ''}`} />
                 <span>
                   {slotLocked
-                    ? '卡匣已锁止 · 正在展开专属视口'
+                    ? '正在展开视口'
                     : slotHovering && draggingDeck
-                      ? `已识别【${draggingDeck.title}】· 松手即刻载入`
-                      : 'LY-DECK-BAY // 多维光学视口读卡舱'}
+                      ? `松手载入【${draggingDeck.title}】`
+                      : '光学读卡舱'}
                 </span>
               </div>
-              <span className="bay-spec">一匣一世界 · 5 套异构视口</span>
+              <span className="bay-spec">NO.01 — 05</span>
             </div>
 
             <div className="bay-recessed-well">
@@ -765,12 +765,11 @@ export const WorkspaceBoard: React.FC<WorkspaceBoardProps> = ({
               <div className="bay-well-copy">
                 <strong>
                   {slotLocked
-                    ? '正在载入专属视口空间…'
+                    ? '视口载入中…'
                     : slotHovering && draggingDeck
-                      ? `松开卡匣 · 展开「${draggingDeck.viewportName}」`
-                      : '将下方任意大类卡匣拖入暗槽，或点击「插入视口」自动滑入'}
+                      ? `松手展开「${draggingDeck.title}」`
+                      : '拖入下方卡匣，或点击卡片开启'}
                 </strong>
-                <span>作品档案库 · AI 实验室 · 工具与开源 Skill · 设计笔记 · 商业蓝图</span>
               </div>
             </div>
           </div>

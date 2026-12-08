@@ -10,6 +10,8 @@ export interface AiLabExperiment {
   status: '运行中' | '实验真品' | '开源探索';
   year: string;
   cover: string;
+  /** 动态实景循环封面视频路径（可选；配置后优先循环播放，并以 cover 静图作为首帧兜底） */
+  coverVideo?: string;
   summary: string;
   techStack: string[];
   highlightMetric: string;
@@ -54,6 +56,7 @@ export const AI_LAB_EXPERIMENTS: AiLabExperiment[] = [
     status: '运行中',
     year: '2026',
     cover: './media/lab/lab-56.png',
+    coverVideo: './media/lab/lab-56.mp4',
     summary:
       '汇集《千峰青绿》《天工榫卯》《幽溟万米》《微芒擒纵》四座博物馆级中文互动艺术展馆——全站零外部重素材，纯算法实时渲染、物理互动与算法声景构筑四境气象，并支持高清典藏作品导出。',
     techStack: ['Three.js', 'WebGL 算法造境', '算法声景', 'Vite + TS'],
@@ -69,6 +72,7 @@ export const AI_LAB_EXPERIMENTS: AiLabExperiment[] = [
     status: '实验真品',
     year: '2026',
     cover: './media/lab/lab-53.png',
+    coverVideo: './media/lab/lab-53.mp4',
     summary:
       '一场穿过表层透光带、暮光带直至 11,000 米深渊的交互式海洋潜航档案站，集成实时深度/水温遥测仪表、Canvas 模拟声呐波形、环境声景与沉浸式海域图鉴。',
     techStack: ['交互潜航舱', 'Canvas 模拟声呐', 'Web Audio 环境音', '海洋图鉴'],
@@ -84,6 +88,7 @@ export const AI_LAB_EXPERIMENTS: AiLabExperiment[] = [
     status: '运行中',
     year: '2026',
     cover: './media/lab/lab-51.png',
+    coverVideo: './media/lab/lab-51.mp4',
     summary:
       '面向 AI 原生创作者的策展白画廊级视觉资产平台，支持风格、主题、色彩、场景与热度多维组合筛选，每件收录作品自带精准色板解析与可复用的 AI 创作提示词。',
     techStack: ['策展白画廊', '多维色板检索', 'AI 提示词库', '单文件离线交付'],
@@ -99,6 +104,7 @@ export const AI_LAB_EXPERIMENTS: AiLabExperiment[] = [
     status: '运行中',
     year: '2026',
     cover: './media/lab/lab-44.png',
+    coverVideo: './media/lab/lab-44.mp4',
     summary:
       '面向 B 端研发与设计团队的一站式全景控制台，集成全局实时换肤、42 款核心组件全解百科、3D DOM 解剖与复合业务区块协同实验。',
     techStack: ['42 款组件全解', '3D DOM 解剖', '实时换肤引擎'],
@@ -114,6 +120,7 @@ export const AI_LAB_EXPERIMENTS: AiLabExperiment[] = [
     status: '实验真品',
     year: '2026',
     cover: './media/lab/lab-37.png',
+    coverVideo: './media/lab/lab-37.mp4',
     summary:
       '从设计系统令牌（Design Tokens）、概念稿到 16:9 书香主题数据大屏的全链路 AI 工作流实验，支持多时间维度切换、ECharts 交互图表、两条业务下钻链及完整设计规范页。',
     techStack: ['ECharts 驾驶舱', 'Design Tokens', '多主题下钻分析', '设计→开发 SOP'],
@@ -129,6 +136,7 @@ export const AI_LAB_EXPERIMENTS: AiLabExperiment[] = [
     status: '实验真品',
     year: '2026',
     cover: './media/lab/lab-34.png',
+    coverVideo: './media/lab/lab-34.mp4',
     summary:
       '为全球能源咨询品牌打造的网页化互动 VI 视觉识别规范系统，完整涵盖标志结构网格、标准组合、禁用示例、品牌主辅色比例、字阶层级、办公衍生应用与 SVG 源文件下载中心。',
     techStack: ['数字化 VI 规范', '矢量制图网格', '色彩令牌体系', 'SVG 资源下载'],
@@ -144,6 +152,7 @@ export const AI_LAB_EXPERIMENTS: AiLabExperiment[] = [
     status: '运行中',
     year: '2026',
     cover: './media/lab/lab-32.png',
+    coverVideo: './media/lab/lab-32.mp4',
     summary:
       '“这个世界发生过的事，都会留下痕迹，而最诚实的是数字。”一座收录 48 条痕迹、5 大类别、跨越 1996—2026 三十年时间轴的量化数据艺术站。',
     techStack: ['数据叙事', '48 条三十年轴', '1196 节点可视化'],
@@ -159,6 +168,7 @@ export const AI_LAB_EXPERIMENTS: AiLabExperiment[] = [
     status: '开源探索',
     year: '2026',
     cover: './media/lab/lab-30.png',
+    coverVideo: './media/lab/lab-30.mp4',
     summary:
       '专治「说不出来的毛病」！面向有审美但不懂技术黑话的 AI 创作者，按 7 大科室整理 77 条视觉与交互“症状处方”，帮你精准给 AI 下指令。',
     techStack: ['7 科 77 条处方', 'AI 沟通词典', '症状诊断'],
