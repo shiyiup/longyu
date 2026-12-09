@@ -10,7 +10,7 @@ interface AiLabViewportProps {
 }
 
 /**
- * 视口 02：AI 实验室（精选 8 个真实 Vibe Coding 项目 × 点击智能居中单行条）
+ * 视口 02：AI 实验室（精选 9 个真实 Vibe Coding 项目 × 点击智能居中单行条）
  * 说明：
  *   - 去掉左右按钮与滚动条，点击任意实验项目卡自动平滑居中，首尾贴边不强行拉回；
  *   - 点击实景预览屏通过全局 Portal 灯箱完整无裁剪放大，返回路径严格逐层回退。
@@ -69,7 +69,7 @@ export const AiLabViewport: React.FC<AiLabViewportProps> = ({ onJumpToPrinter })
       <div className="lab-header-bar">
         <div className="lab-header-copy">
           <h2>用 AI 编程把每一个脑洞直接做成可运行的网页真品</h2>
-          <p>收录互动艺术、数据可视化、组件百科与品牌系统等 8 个可交互实验。</p>
+          <p>收录互动艺术、视觉资料库、数据可视化、组件百科与品牌系统等 9 个可交互实验。</p>
         </div>
         <button type="button" className="btn-lab-accent" onClick={onJumpToPrinter}>
           <Sparkles size={14} /> 探讨 AI 产品共创
@@ -82,7 +82,7 @@ export const AiLabViewport: React.FC<AiLabViewportProps> = ({ onJumpToPrinter })
           className="lab-rail-row is-clean-strip"
           ref={railRef}
           role="tablist"
-          aria-label="点击切换8个AI实验室项目"
+          aria-label="点击切换9个AI实验室项目"
         >
           {AI_LAB_EXPERIMENTS.map((exp, idx) => {
             const active = exp.id === activeExp.id;

@@ -47,7 +47,7 @@ export interface AiToolItem {
   snippet: string;
 }
 
-/** AI 实验室：按从新到旧精选自「.AI实验室」的 8 个核心真实实验项目（56 / 53 / 51 / 44 / 37 / 34 / 32 / 30） */
+/** AI 实验室：按从新到旧精选自「.AI实验室」的 9 个核心真实实验项目（56 / 53 / 51 / 48 / 44 / 37 / 34 / 32 / 30） */
 export const AI_LAB_EXPERIMENTS: AiLabExperiment[] = [
   {
     id: 'lab-56',
@@ -96,6 +96,22 @@ export const AI_LAB_EXPERIMENTS: AiLabExperiment[] = [
     demoUrl: '',
     repoUrl: '',
     codeNote: '强调「搜索即创作辅助」：用美术馆级留白与细腻排印承托视觉参考，让设计师秒速提炼可控的画面风格词。',
+  },
+  {
+    id: 'lab-48',
+    code: 'LAB-48',
+    name: '万象集（VANSHIO）· 视觉风格资料库',
+    status: '运行中',
+    year: '2026',
+    cover: './media/lab/lab-48.png',
+    coverVideo: './media/lab/lab-48.mp4',
+    summary:
+      '“把看到的好东西，变成能复制的能力。”纯静态视觉风格资料库，收录手绘、材料、摄影、设计、艺术、光照、镜头、字体与色彩 9 大类、1,893 条词条与 62 个子画廊，支持全站联想搜索、多模型提示词一键复制、色彩五级阶调与深浅主题切换。',
+    techStack: ['9 大类 1893 词条', '多模型即拷提示词', '色彩五级阶调', '零构建纯静态'],
+    highlightMetric: '9 大类 · 1,893 项视觉资产 · 62 子画廊',
+    demoUrl: 'https://wxj.longyu.icu',
+    repoUrl: 'https://github.com/shiyiup/longyu-vanshio',
+    codeNote: '全站无后端零构建依赖，双击 HTML 即可本地运行；提供桌面/移动端双向联动分类目录、本地收藏抽屉及 GPT Image / Midjourney / 即梦多套可直接复用的提示词。',
   },
   {
     id: 'lab-44',

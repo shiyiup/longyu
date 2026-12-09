@@ -188,7 +188,7 @@ export const PORTAL_DECKS: PortalDeckItem[] = [
     serial: 'DECK-02',
     badge: '实验项目舱',
     title: 'AI 实验室',
-    subtitle: '精选 8 个 AI 编程独立项目与实景画廊',
+    subtitle: '精选 9 个 AI 编程独立项目与实景画廊',
     countTag: '8 项真实实验',
     viewportCode: 'VIBE-LAB-OS',
     viewportName: 'AI 网页编程实验发射台',

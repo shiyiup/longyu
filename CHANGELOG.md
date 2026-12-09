@@ -1,5 +1,15 @@
 # 版本变更日志
 
+## [0.6.1] - 2026-12-09 10:30
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. **新增 AI 实验室第 48 号项目「万象集（VANSHIO）· 视觉风格资料库」**（[knowledgeBase.ts](src/data/knowledgeBase.ts)、[AiLabViewport.tsx](src/components/viewports/AiLabViewport.tsx)、[designerProfile.ts](src/data/designerProfile.ts)）：
+     - 按项目编号从新到旧排序插入 `LAB-48`（置于 `LAB-51` 与 `LAB-44` 之间），全站 AI 实验室项目计数与卡匣副标题同步由 `8` 更新为 `9`；
+     - 依据本地项目 `README.md`、`CNAME` 与 Git 仓库信息，配置完整中文简介、核心指标（`9 大类 · 1,893 项视觉资产 · 62 子画廊`）、在线预览直达地址（`https://wxj.longyu.icu`）与 GitHub 开源仓库地址（`https://github.com/shiyiup/longyu-vanshio`）。
+  2. **补齐万象集双态实景封面资源**（`public/media/lab/lab-48.png` & `public/media/lab/lab-48.mp4`）：
+     - 截取 `960×600` 首屏静图作为视频 `poster` 首帧与降级兜底；
+     - 自动化录制 `72` 帧高清交互实景循环视频（`484 KB`），完整演示首屏展示 → 九大类目纵览 → 点入「手绘风格」专题画廊浏览。
+
 ## [0.5.11] - 2026-12-08 18:31
 - **变更人**：UIUX-Xuyl
 - **变更内容**：
