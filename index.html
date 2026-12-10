@@ -10,13 +10,21 @@
       name="description"
       content="龙御（LongYu），十年以上界面交互与平面视觉设计专家、设计管理者。欢迎进入可亲手把玩的秩序工坊。"
     />
-    <!-- 引入高质感思源黑体、思源宋体与等宽工业字体，离线环境自动平滑降级到系统字体 -->
+    <!-- 异步非阻塞加载思源黑体、思源宋体与等宽工业字体，弱网或离线秒开系统字体后平滑切换 -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700;900&family=Space+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700;900&family=Space+Grotesk:wght@500;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body>
     <div id="root"></div>

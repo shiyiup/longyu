@@ -28,7 +28,6 @@ export const NotesReaderViewport: React.FC = () => {
   const [activeTag, setActiveTag] = useState<string>('全部');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedId, setSelectedId] = useState<string>('');
-  const [readProgress, setReadProgress] = useState<number>(0);
   const [showStickyTitle, setShowStickyTitle] = useState<boolean>(false);
 
   // 文内配图点击高清放大灯箱状态
@@ -45,6 +44,9 @@ export const NotesReaderViewport: React.FC = () => {
   });
 
   const readerScrollRef = useRef<HTMLDivElement | null>(null);
+  const progressTextRef = useRef<HTMLSpanElement | null>(null);
+  const progressFillRef = useRef<HTMLDivElement | null>(null);
+  const stickyVisibleRef = useRef<boolean>(false);
 
   /** 按需加载 61 篇笔记独立分包 */
   useEffect(() => {
@@ -117,28 +119,49 @@ export const NotesReaderViewport: React.FC = () => {
   const handleSelectNote = (noteId: string, idx: number) => {
     soundEngine.playDetent(idx % 3);
     setSelectedId(noteId);
-    setReadProgress(0);
-    setShowStickyTitle(false);
+    if (progressTextRef.current) progressTextRef.current.textContent = '0%';
+    if (progressFillRef.current) progressFillRef.current.style.width = '0%';
+    if (stickyVisibleRef.current) {
+      stickyVisibleRef.current = false;
+      setShowStickyTitle(false);
+    }
     if (readerScrollRef.current) {
       readerScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
-  /** 监听右侧正文独立滚动容器，实时计算阅读进度与吸顶状态 */
+  /** 监听右侧正文独立滚动容器：以 rAF 直写进度条 DOM，仅跨越吸顶阈值时触发状态更新，消除长文滚动重绘 */
   useEffect(() => {
     const el = readerScrollRef.current;
     if (!el || !activeNote) return;
 
-    const handleScroll = () => {
+    let scrollRaf: number | null = null;
+    const syncScroll = () => {
+      scrollRaf = null;
       const maxScroll = Math.max(1, el.scrollHeight - el.clientHeight);
       const pct = Math.min(100, Math.max(0, Math.round((el.scrollTop / maxScroll) * 100)));
-      setReadProgress(pct);
-      setShowStickyTitle(el.scrollTop > 88);
+      if (progressTextRef.current) progressTextRef.current.textContent = `${pct}%`;
+      if (progressFillRef.current) progressFillRef.current.style.width = `${pct}%`;
+
+      const nextSticky = el.scrollTop > 88;
+      if (nextSticky !== stickyVisibleRef.current) {
+        stickyVisibleRef.current = nextSticky;
+        setShowStickyTitle(nextSticky);
+      }
     };
 
-    handleScroll();
+    const handleScroll = () => {
+      if (scrollRaf === null) {
+        scrollRaf = window.requestAnimationFrame(syncScroll);
+      }
+    };
+
+    syncScroll();
     el.addEventListener('scroll', handleScroll, { passive: true });
-    return () => el.removeEventListener('scroll', handleScroll);
+    return () => {
+      el.removeEventListener('scroll', handleScroll);
+      if (scrollRaf !== null) window.cancelAnimationFrame(scrollRaf);
+    };
   }, [activeNote?.id]);
 
   /** 切换分类筛选标签 */
@@ -304,7 +327,9 @@ export const NotesReaderViewport: React.FC = () => {
                   <strong>{activeNote.title}</strong>
                 </div>
                 <div className="notes-sticky-tools">
-                  <span className="notes-sticky-pct">{readProgress}%</span>
+                  <span ref={progressTextRef} className="notes-sticky-pct">
+                    0%
+                  </span>
                   <button
                     type="button"
                     className="notes-sticky-chip"
@@ -326,7 +351,7 @@ export const NotesReaderViewport: React.FC = () => {
                   )}
                 </div>
                 <div className="notes-sticky-bar" aria-hidden="true">
-                  <div style={{ width: `${readProgress}%` }} />
+                  <div ref={progressFillRef} style={{ width: '0%' }} />
                 </div>
               </div>
 

@@ -50,10 +50,10 @@
 }
 
 /* =========================
-   视口 01：作品档案库（恒定视口高度 × 顶部分类固定 × 下方主展台独立滚槽）
+   视口 01：作品档案库（紧致恒定高度 × 大屏零底白 × 顶部分类固定 × 下方主展台独立滚槽）
    ========================= */
 .inspector-shell.viewport-type-portfolio {
-  height: min(86vh, 760px);
+  height: min(86vh, 692px);
 }
 
 .inspector-shell.viewport-type-portfolio .viewport-body {
@@ -80,11 +80,24 @@
 .vp-portfolio .inspector-grid {
   flex: 1;
   min-height: 0;
+  padding: 20px 24px 20px;
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  align-items: stretch;
   align-content: start;
+}
+
+.vp-portfolio .inspector-content-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.vp-portfolio .inspector-cta {
+  margin-top: auto;
+  padding-top: 14px;
 }
 
 .vp-portfolio .inspector-grid::-webkit-scrollbar {
@@ -97,6 +110,7 @@
 }
 
 .lab-clean-wrap {
+  flex-shrink: 0;
   margin-top: 12px;
 }
 
@@ -267,19 +281,31 @@
 }
 
 /* =========================
-   视口 02：AI 实验室（暗夜极客终端视口，强烈材质反差）
+   视口 02：AI 实验室（恒定高度防跳动 × 暗夜极客终端视口 × 下方主双栏独立滚槽）
    ========================= */
 .inspector-shell.viewport-type-ailab {
+  height: min(86vh, 656px);
   background: #0b111c;
   color: #e6eefb;
   border-color: #294061;
 }
 
+.inspector-shell.viewport-type-ailab .viewport-body {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
 .vp-ailab {
-  padding: 16px 22px 22px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 22px 0;
 }
 
 .lab-header-bar {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -415,13 +441,30 @@
   text-overflow: ellipsis;
 }
 
-/* AI 实验室主双栏：实景屏幕 + 项目详情 */
+/* AI 实验室主双栏：固定外壳内独立平滑滚槽，切换 9 个项目窗口高度 0px 跳动 */
 .lab-showcase-grid {
-  margin-top: 18px;
+  flex: 1;
+  min-height: 0;
+  margin-top: 12px;
+  padding: 4px 2px 20px 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   display: grid;
   grid-template-columns: 1.25fr 1fr;
   gap: 20px;
   align-items: start;
+  align-content: start;
+}
+
+.lab-showcase-grid::-webkit-scrollbar {
+  width: 6px;
+}
+
+.lab-showcase-grid::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 99px;
 }
 
 .lab-screen-bezel {
@@ -653,50 +696,6 @@
   }
 }
 
-.lab-split-grid {
-  margin-top: 20px;
-  display: grid;
-  grid-template-columns: 1fr 1.05fr;
-  gap: 20px;
-  align-items: start;
-}
-
-.lab-exp-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.lab-exp-card {
-  width: 100%;
-  padding: 14px 16px;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  border-radius: var(--rhythm-radius);
-  background: #121a29;
-  color: #e2e8f0;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.18s ease, background-color 0.18s ease;
-}
-
-.lab-exp-card:hover {
-  border-color: rgba(56, 189, 248, 0.55);
-}
-
-.lab-exp-card.is-active {
-  background: #162238;
-  border-color: #38bdf8;
-  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
-}
-
-.lab-exp-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-}
-
 .lab-exp-code {
   color: #38bdf8;
   font-weight: 700;
@@ -734,68 +733,6 @@
   color: #38bdf8;
 }
 
-.lab-exp-card h3 {
-  margin-top: 6px;
-  font-size: 15px;
-  color: #ffffff;
-}
-
-.lab-exp-card p {
-  margin-top: 5px;
-  font-size: 12px;
-  line-height: 1.58;
-  color: #94a3b8;
-}
-
-.lab-exp-footer {
-  margin-top: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-}
-
-.lab-metric-pill {
-  color: #fbbf24;
-}
-
-.lab-open-hint {
-  color: #38bdf8;
-}
-
-.lab-detail-console {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.lab-compare-stage {
-  border-color: #294061;
-}
-
-.lab-slider-bar {
-  margin-top: 10px;
-  padding: 10px 14px;
-  background: #121a29;
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  border-radius: var(--rhythm-radius);
-}
-
-.lab-slider-bar label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11.5px;
-  color: #cbd5e1;
-  margin-bottom: 6px;
-}
-
-.lab-slider-bar input {
-  width: 100%;
-  accent-color: #38bdf8;
-}
-
 .lab-active-panel {
   padding: 16px;
   background: #121a29;
@@ -817,15 +754,6 @@
   gap: 6px;
   font-size: 14px;
   color: #ffffff;
-}
-
-.lab-launch-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  color: #38bdf8;
-  text-decoration: none;
 }
 
 .lab-slot-reserved {
@@ -865,7 +793,7 @@
    视口 03：AI 工具与开源 Skill 装配舱（恒定高度机舱 × 手风琴卷宗 × 实战配方工坊）
    ========================= */
 .inspector-shell.viewport-type-skills {
-  height: min(84vh, 760px);
+  height: min(84vh, 720px);
 }
 
 .inspector-shell.viewport-type-skills .viewport-body {
@@ -1687,7 +1615,7 @@
    视口 04：设计与 AI 笔记（固定高度 × 左右双栏独立滚动阅览室）
    ========================= */
 .inspector-shell.viewport-type-notes {
-  height: min(86vh, 800px);
+  height: min(86vh, 780px);
 }
 
 .inspector-shell.viewport-type-notes .viewport-body {
@@ -2320,52 +2248,6 @@
   font-size: 11px;
   font-weight: 700;
   color: var(--accent-blue);
-}
-
-.note-article-lead {
-  margin-top: 14px;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 13px 15px;
-  border-radius: var(--rhythm-radius);
-  background: var(--bg-panel);
-  border: 1px solid var(--border-subtle);
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.72;
-  color: var(--ink-primary);
-}
-
-.note-lead-icon {
-  flex-shrink: 0;
-  margin-top: 4px;
-  color: var(--accent-red);
-}
-
-.article-body {
-  margin-top: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 13px;
-}
-
-.article-body p {
-  font-size: 15px;
-  line-height: 1.88;
-  color: var(--ink-secondary);
-}
-
-.article-takeaway {
-  margin-top: 22px;
-  padding: 15px 18px;
-  border-left: 4px solid var(--accent-red);
-  background: var(--bg-panel);
-  font-family: var(--font-serif);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.68;
-  color: var(--ink-primary);
 }
 
 .note-article-footer {
@@ -3038,101 +2920,6 @@
   color: #f4c675;
 }
 
-.filmstrip-bar.filmstrip-ten {
-  grid-template-columns: repeat(5, 1fr);
-  gap: 7px;
-  padding: 12px 22px;
-}
-
-.btn-zoom-photo {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: 3px;
-  background: var(--bg-card);
-  font-size: 10.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.btn-zoom-photo:hover {
-  background: var(--ink-primary);
-  color: var(--bg-card);
-}
-
-.real-photo-stage {
-  background: #10141c;
-}
-
-.real-artwork-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.compare-xray-overlay {
-  opacity: 0.92;
-}
-
-/* 作品多图画廊切换条 */
-.gallery-thumb-strip {
-  margin-top: 10px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.gallery-thumb-btn {
-  position: relative;
-  width: 62px;
-  height: 40px;
-  border: 1.5px solid var(--border-subtle);
-  border-radius: 4px;
-  overflow: hidden;
-  padding: 0;
-  cursor: pointer;
-  background: #12161f;
-}
-
-.gallery-thumb-btn img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.gallery-thumb-btn span {
-  position: absolute;
-  right: 3px;
-  bottom: 2px;
-  padding: 0 4px;
-  background: rgba(0, 0, 0, 0.72);
-  color: #ffffff;
-  font-family: var(--font-mono);
-  font-size: 9px;
-  border-radius: 2px;
-}
-
-.gallery-thumb-btn.is-active {
-  border-color: var(--accent-red);
-  box-shadow: 0 0 0 2px rgba(229, 62, 36, 0.28);
-}
-
-.gallery-pure-toggle {
-  margin-left: auto;
-  padding: 6px 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  background: var(--bg-panel);
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 /* 全局级 Portal 无裁剪高清看片灯箱（独立于弹窗，来去路平滑形变，严格逐层返回） */
 .global-lightbox {
   position: fixed;
@@ -3424,43 +3211,6 @@
   color: rgba(242, 239, 233, 0.56);
 }
 
-/* 工具卡外链与真实笔记章节样式 */
-.tool-top-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.tool-ext-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 2px 6px;
-  border-radius: 3px;
-  background: rgba(26, 75, 255, 0.12);
-  color: var(--accent-blue);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.tool-ext-link:hover {
-  background: var(--accent-blue);
-  color: #ffffff;
-}
-
-.article-subhead {
-  margin-top: 10px;
-  font-family: var(--font-serif);
-  font-size: 17px;
-  font-weight: 900;
-  color: var(--ink-primary);
-}
-
-.article-bullet {
-  padding-left: 12px;
-  border-left: 2px solid var(--border-subtle);
-}
-
 @media (max-width: 960px) {
   .filmstrip-bar,
   .filmstrip-bar.filmstrip-ten,
@@ -3510,9 +3260,18 @@
   }
 
   .inspector-shell.viewport-type-portfolio,
+  .inspector-shell.viewport-type-ailab,
   .inspector-shell.viewport-type-skills,
   .inspector-shell.viewport-type-notes {
     height: 93dvh;
+  }
+
+  .vp-ailab {
+    padding: 12px 14px 0;
+  }
+
+  .vp-ailab .lab-showcase-grid {
+    padding: 4px 0 calc(28px + env(safe-area-inset-bottom));
   }
 
   .vp-skills,
@@ -3800,23 +3559,6 @@
 
   .lab-info-col h3 {
     font-size: 18px;
-  }
-
-  .editorial-article {
-    padding: 16px;
-  }
-
-  .editorial-article h3 {
-    font-size: 19px;
-  }
-
-  .advisory-cta-bar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .global-lightbox-backdrop {
-    padding: 14px;
   }
 
   .global-lightbox-img {

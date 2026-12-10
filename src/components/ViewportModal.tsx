@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { PortalDeckItem } from '../data/designerProfile';
 import { soundEngine } from '../engines/soundEngine';
+import { useBodyScrollLock } from '../utils/useBodyScrollLock';
 import { InspectOriginRect } from './WorkspaceBoard';
 
 interface ViewportModalProps {
@@ -39,6 +40,9 @@ export const ViewportModal: React.FC<ViewportModalProps> = ({
   const [shellTransform, setShellTransform] = useState<string>('scale(0.84)');
   const [dragOffsetY, setDragOffsetY] = useState<number>(0);
   const [isDraggingSheet, setIsDraggingSheet] = useState<boolean>(false);
+
+  // 光学视口打开期间同样锁定背景页面滚动，杜绝滚动穿透
+  useBodyScrollLock(Boolean(deck));
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 780px)');

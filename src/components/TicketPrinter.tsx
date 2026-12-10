@@ -4,7 +4,6 @@ import { COOPERATION_TOPICS, DESIGNER_PROFILE, TICKET_PATTERNS } from '../data/d
 import { soundEngine } from '../engines/soundEngine';
 import { buildAcousticWaveSpec } from '../engines/acousticWaveGeometry';
 import { buildSwissPosterSpec } from '../engines/swissGridGeometry';
-import { downloadTicketImage } from '../engines/ticketCanvas';
 
 /** 预计算的瑞士射线网格与声学波纹有机等高线几何数据（零重复计算，与 PNG 导出 100% 同源） */
 const SWISS_POSTER = buildSwissPosterSpec();
@@ -86,7 +85,7 @@ function buildTicketSerial(): { serialNo: string; issuedAt: string } {
  * - wave：暗夜满版 Op-Art 声浪层叠干涉波纹 × 黑胶声压靶心 × 荧光红青频谱阵列
  * - bauhaus：原创 8×4 满版模块化包豪斯构图 × 双跨格四象限反色正圆 × 平行条纹与 45° 斜切角
  */
-const TicketMasterArtwork: React.FC<{ pattern: TicketPatternId }> = ({ pattern }) => {
+const TicketMasterArtwork: React.FC<{ pattern: TicketPatternId }> = React.memo(({ pattern }) => {
   if (pattern === 'grid') {
     // 瑞士国际主义射线网格满版海报（340 × 184，朱橙红 × 午夜黑 × 暖白小写无衬线大字 + 10×5 聚焦射线切割网格）
     const { colors, gridTop, cells } = SWISS_POSTER;
@@ -359,7 +358,7 @@ const TicketMasterArtwork: React.FC<{ pattern: TicketPatternId }> = ({ pattern }
       <circle cx="212" cy="68" r="5" fill="#121210" />
     </svg>
   );
-};
+});
 
 /**
  * 活字热敏纪念票印制机与高端商务联络台
@@ -490,7 +489,10 @@ export const TicketPrinter: React.FC = () => {
     }, slideDelay);
 
     const downloadTimer = window.setTimeout(() => {
-      downloadTicketImage(snapshot);
+      // 按需动态加载 Canvas 绘图导出引擎，不占用工位初始渲染与首屏包体积
+      void import('../engines/ticketCanvas').then(({ downloadTicketImage }) => {
+        downloadTicketImage(snapshot);
+      });
       setStatusNotice('纪念票已撕下保存，正在自动续纸…');
     }, slideDelay + 280);
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Move, RotateCw, Sparkles } from 'lucide-react';
 import { DESIGNER_PROFILE, PORTAL_DECKS, PortalDeckItem } from '../data/designerProfile';
 import { soundEngine } from '../engines/soundEngine';
@@ -26,6 +26,8 @@ interface WorkspaceBoardProps {
   onDeskDisturbed: () => void;
   activeDeckId: PortalDeckItem['id'] | null;
   onOpenDeck: (deck: PortalDeckItem, originRect: InspectOriginRect) => void;
+  onPreloadDeck?: (deckId: PortalDeckItem['id']) => void;
+  onPreloadExperience?: () => void;
   onJumpToPrinter: () => void;
   onJumpToManagement: () => void;
   onOpenExperience: () => void;
@@ -46,6 +48,8 @@ export const WorkspaceBoard: React.FC<WorkspaceBoardProps> = ({
   onDeskDisturbed,
   activeDeckId,
   onOpenDeck,
+  onPreloadDeck,
+  onPreloadExperience,
   onJumpToPrinter,
   onJumpToManagement,
   onOpenExperience,
@@ -68,15 +72,17 @@ export const WorkspaceBoard: React.FC<WorkspaceBoardProps> = ({
   const [slotLocked, setSlotLocked] = useState(false);
   const [flyingCardId, setFlyingCardId] = useState<PortalDeckItem['id'] | null>(null);
   const [isTidying, setIsTidying] = useState(false);
+  /** 首屏中轴发牌入场阶段：hidden(未测) -> center(叠于读卡舱正中下方) -> dealing(向两侧下方优雅发牌) -> settled(自由交互态) */
+  const [dealStage, setDealStage] = useState<'hidden' | 'center' | 'dealing' | 'settled'>('hidden');
 
   const [cards, setCards] = useState<CardState[]>(() =>
     PORTAL_DECKS.map((item, idx) => ({
       id: item.id,
-      x: item.initialPose.x * 10,
-      y: item.initialPose.y * 5.2,
+      x: 0,
+      y: 0,
       vx: 0,
       vy: 0,
-      rotate: item.initialPose.rotate,
+      rotate: 0,
       zIndex: 10 + idx,
     }))
   );
@@ -126,15 +132,15 @@ export const WorkspaceBoard: React.FC<WorkspaceBoardProps> = ({
     // 严格保证所有卡片起点在读卡槽底部下方至少 24px 呼吸留白处
     const safeBaseY = Math.round(slotBottom + 24);
 
-    // 5 张卡片呈柔和弧形扇面错落（两侧微高、中间略沉，呼应读卡槽视觉中心）
+    // 5 张卡片呈柔和弧形扇面错落，左右总宽精准对齐三大工位统一的 1320px 版心
     const arcOffsetsY = [6, 22, 16, 26, 8];
-    const gap = 14;
+    const gap = 20;
     const totalW = Math.min(
-      boardRect.width - 40,
+      boardRect.width - 68,
       PORTAL_DECKS.length * CARD_WIDTH + (PORTAL_DECKS.length - 1) * gap
     );
     const stepX = PORTAL_DECKS.length > 1 ? (totalW - CARD_WIDTH) / (PORTAL_DECKS.length - 1) : 0;
-    const startX = Math.max(18, (boardRect.width - totalW) / 2);
+    const startX = Math.max(34, (boardRect.width - totalW) / 2);
 
     return PORTAL_DECKS.map((item, idx) => ({
       id: item.id,
@@ -147,20 +153,62 @@ export const WorkspaceBoard: React.FC<WorkspaceBoardProps> = ({
     }));
   };
 
-  /** 初始化及窗口尺寸变化时根据读卡槽真实底边排列五张带倾角卡匣 */
-  useEffect(() => {
-    const applyLayout = () => {
+  /** 首屏及切回工作台时：先在首帧前将五张卡匣精准定位于读卡舱正中下方，再向左右下方对称舒展发牌，彻底消除左上角闪现 */
+  useLayoutEffect(() => {
+    if (isMobileLayout) return;
+    const board = boardRef.current;
+    const targetCards = computeInitialLayout();
+    if (!board || !targetCards) return;
+
+    const boardRect = board.getBoundingClientRect();
+    const slotRect = slotRef.current?.getBoundingClientRect();
+    const slotBottom = slotRect ? slotRect.bottom - boardRect.top : 430;
+    const centerX = Math.round(boardRect.width / 2 - CARD_WIDTH / 2);
+    const centerY = Math.round(slotBottom - 10);
+
+    // 1. 首帧绘制前无过渡叠放于正中顶部（读卡舱下方中轴）
+    setDealStage('center');
+    setCards(
+      PORTAL_DECKS.map((item, idx) => ({
+        id: item.id,
+        x: centerX,
+        y: centerY,
+        vx: 0,
+        vy: 0,
+        rotate: (idx - 2) * 1.6,
+        zIndex: 10 + idx,
+      })),
+    );
+
+    let raf2 = 0;
+    let settleTimer = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        const freshTargets = computeInitialLayout() ?? targetCards;
+        setDealStage('dealing');
+        setCards(freshTargets);
+        settleTimer = window.setTimeout(() => {
+          setDealStage('settled');
+        }, 620);
+      });
+    });
+
+    const handleResize = () => {
       const next = computeInitialLayout();
-      if (next) setCards(next);
+      if (next) {
+        setDealStage('settled');
+        setCards(next);
+      }
     };
-    applyLayout();
-    const raf = window.requestAnimationFrame(applyLayout);
-    window.addEventListener('resize', applyLayout);
+    window.addEventListener('resize', handleResize);
+
     return () => {
-      window.cancelAnimationFrame(raf);
-      window.removeEventListener('resize', applyLayout);
+      window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+      if (settleTimer) window.clearTimeout(settleTimer);
+      window.removeEventListener('resize', handleResize);
     };
-  }, []);
+  }, [isMobileLayout]);
 
   /** 视口退匣关闭时，将卡匣从光学检视舱平滑弹回原本桌面位姿（恢复原有自然倾角） */
   useEffect(() => {
@@ -776,31 +824,40 @@ export const WorkspaceBoard: React.FC<WorkspaceBoardProps> = ({
 
           {/* 桌面五大核心入口实体卡匣 */}
           <div className="draggable-stage">
-            {cards.map((card) => {
+            {cards.map((card, cardIdx) => {
               const deck = PORTAL_DECKS.find((d) => d.id === card.id);
               if (!deck) return null;
               const isDragging = draggingId === card.id;
               const isFlying = flyingCardId === card.id;
               const isHiddenInModal = activeDeckId === card.id;
+              // 从中央第 3 张向两侧对称错峰发牌（中: 0ms，次中: 45ms，外侧: 90ms）
+              const dealDelayMs = Math.abs(cardIdx - 2) * 45;
 
               const cardStyle: React.CSSProperties = {
                 left: `${Math.round(card.x)}px`,
                 top: `${Math.round(card.y)}px`,
                 ['--card-rotate' as string]: `${card.rotate}deg`,
+                ...(dealStage === 'dealing' ? { transitionDelay: `${dealDelayMs}ms` } : {}),
                 transform: isFlying
                   ? 'rotate(0deg) scale(0.92)'
-                  : card.rotate !== 0
-                    ? `rotate(${card.rotate}deg)`
-                    : undefined,
+                  : dealStage === 'center' || dealStage === 'hidden'
+                    ? `rotate(${card.rotate}deg) scale(0.88)`
+                    : card.rotate !== 0
+                      ? `rotate(${card.rotate}deg)`
+                      : undefined,
                 zIndex: card.zIndex,
               };
 
               return (
                 <article
                   key={card.id}
-                  className={`specimen-card deck-cartridge ${isDragging ? 'is-dragging' : ''} ${isTidying ? 'is-tidying' : ''} ${isFlying ? 'is-flying-to-slot' : ''} ${isHiddenInModal ? 'is-expanded-modal' : ''}`}
+                  className={`specimen-card deck-cartridge ${dealStage === 'hidden' || dealStage === 'center' ? 'is-deal-origin' : ''} ${dealStage === 'dealing' ? 'is-dealing' : ''} ${isDragging ? 'is-dragging' : ''} ${isTidying ? 'is-tidying' : ''} ${isFlying ? 'is-flying-to-slot' : ''} ${isHiddenInModal ? 'is-expanded-modal' : ''}`}
                   style={cardStyle}
-                  onPointerDown={(e) => handlePointerDown(e, card)}
+                  onMouseEnter={() => onPreloadDeck?.(card.id)}
+                  onPointerDown={(e) => {
+                    onPreloadDeck?.(card.id);
+                    handlePointerDown(e, card);
+                  }}
                   onPointerMove={handlePointerMove}
                   onPointerUp={handlePointerUp}
                 >
@@ -850,6 +907,8 @@ export const WorkspaceBoard: React.FC<WorkspaceBoardProps> = ({
           <button
             type="button"
             className="corner-archive-trigger"
+            onMouseEnter={() => onPreloadExperience?.()}
+            onFocus={() => onPreloadExperience?.()}
             onClick={() => {
               soundEngine.playDetent(1);
               onOpenExperience();

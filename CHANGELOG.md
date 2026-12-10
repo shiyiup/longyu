@@ -1,5 +1,57 @@
 # 版本变更日志
 
+## [0.7.5] - 2026-12-10 19:25
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. 为 AI 实验室 `LAB-32（痕迹 · Traces）` 配置并点亮在线预览地址 `https://trace.aidesignlab.cc/`（[knowledgeBase.ts](src/data/knowledgeBase.ts)）；
+  2. 为 AI 实验室 `LAB-30（Vibe Coding 急诊室）` 配置并点亮在线预览地址 `https://vibe-er.aidesignlab.cc/`，同步更新项目状态为「运行中」；两个项目的私有仓库链接均保持预留态暂不公开。
+
+## [0.7.4] - 2026-12-10 18:24
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. **锁定管理平衡仪「示波诊断屏」恒定高度消除页面跳动**（[workbench.css](src/styles/workbench.css)）：
+     - 将桌面端 `.screen-main-body` 锁定为 `248px` 恒定高度，右侧 `.screen-text-box` 垂直居中自适应收容不同长度的「龙御十年一线带队洞察」与处方文案（移动端单列保持自然伸展并设 `min-height: 230px`）；
+     - 拖动 4 个维度推子或切换 4 套管理预设时，示波屏、下方服务矩阵与整页高度保持 `0px` 绝对稳定。
+  2. **重构首屏 5 张实体卡匣入场轨迹为「读卡舱正中顶部对称发牌」**（[WorkspaceBoard.tsx](src/components/WorkspaceBoard.tsx) & [workbench.css](src/styles/workbench.css)）：
+     - 将首屏坐标初始化提前至 `useLayoutEffect`，先在首帧绘制前将 5 张卡匣静默叠放于光学读卡舱正中下方中轴点，彻底根治此前因临时初始坐标导致的「从左上方飞入」瑕疵；
+     - 随后以中央第 3 张为先导、向左右两侧对称错峰（`0ms / 45ms / 90ms`）优雅向下舒展落位，无论首次访问还是从其他工位切回首屏均呈现精密秩序感。
+
+## [0.7.3] - 2026-12-10 18:19
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. **彻底消除 AI 实验室切换项目时的窗口高度跳动**（[viewports.css](src/styles/viewports.css)）：
+     - 将 `.inspector-shell.viewport-type-ailab` 锁定为紧致恒定高度 `height: min(86vh, 656px)`（移动端底部抽屉同步为 `93dvh`）；
+     - 顶部标题栏与 9 项横向项目条固定不滚，下方 `.lab-showcase-grid` 独立平稳滚槽，切换全部 9 个实验项目时外框高度保持 `0px` 变化。
+  2. **梳理全站五大视口大屏自适应高度规则，消除作品档案库底部过剩留白**（[viewports.css](src/styles/viewports.css)）：
+     - 将作品档案库 `.inspector-shell.viewport-type-portfolio` 高度由 `min(86vh, 760px)` 精准收紧为 `min(86vh, 692px)`，并让右侧详述列与左侧色板垂直底线对齐（`.inspector-cta { margin-top: auto }`），在大尺寸屏幕下紧致饱满无废白，小屏笔记本自动按 `86vh` 柔和收缩滚动；
+     - 同步微调 Skill 库（`min(84vh, 720px)`）与笔记阅览室（`min(86vh, 780px)`）上限高度，实现全站五大视口在不同分辨率下的协调统一。
+
+## [0.7.2] - 2026-12-10 18:14
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. **全站三大工位统一精密网格底纹与版心宽度**（[workbench.css](src/styles/workbench.css) & [WorkspaceBoard.tsx](src/components/WorkspaceBoard.tsx)）：
+     - 将 32px 瑞士工程网格底纹与 `--rhythm-grid-alpha` 透明控制提升至全站主舞台 `.atelier-main::before`，确保「物理工作台 / 管理平衡仪 / 活字印票台」三大工位均拥有连续一致的网格底纹，底部「网格显影」推子全站实时生效；
+     - 统一 `.station-stage` 净内容区宽度为 `1320px`（外宽 `1388px` 含左右 `34px` 内边距），并对齐工作台五张卡匣分布版心，彻底消除工位切换时的左右缩进感。
+  2. **细化顶部工位切换与底部音效开关微交互**（[TopTelemetryBar.tsx](src/components/TopTelemetryBar.tsx)、[ControlDeck.tsx](src/components/ControlDeck.tsx)、[workbench.css](src/styles/workbench.css)）：
+     - 顶部三工位导航新增弹性滑动背景指示块（`.station-tab-indicator`），点击切换时背景滑块平滑滑移至目标按钮并自适应缩放与异步字体宽度，彻底告别硬切；
+     - 底部「机械音效 / 音效静音」与「职业透视镜」拨片接入实测像素宽平滑裁剪盒（`SmoothPaddleLabel`），文案长短变化时宽度丝滑伸缩过渡。
+  3. **抽屉与视口打开时锁定背景页面滚动**（新增 [useBodyScrollLock.ts](src/utils/useBodyScrollLock.ts)，接入 [ExperienceDrawer.tsx](src/components/ExperienceDrawer.tsx) 与 [ViewportModal.tsx](src/components/ViewportModal.tsx)）：
+     - 打开个人经历特刊抽屉或光学视口期间彻底禁用背景页面滚动，并自动补偿桌面端滚动条宽度防止页面轻微横移，支持多层叠加引用计数安全还原。
+
+## [0.7.1] - 2026-12-10 17:38
+- **变更人**：UIUX-Xuyl
+- **变更内容**：
+  1. **消除全局高频重渲染瓶颈**（新增 [pointerTracker.ts](src/utils/pointerTracker.ts)，改造 [App.tsx](src/App.tsx)、[TopTelemetryBar.tsx](src/components/TopTelemetryBar.tsx)、[OpticalLoupe.tsx](src/components/OpticalLoupe.tsx)）：
+     - 移除根组件 `<App>` 随鼠标 60~144Hz 触发全树重绘的 `pointerPos` 状态，改为单监听器 + `rAF` 合并 + DOM `ref` 直写坐标与透视镜位置，实现鼠标移动全程 **0 次 React 重渲染**；
+     - 同步以 `React.memo` 隔离 [TicketPrinter.tsx](src/components/TicketPrinter.tsx) 重型矢量版画与 [PortalCoverArt.tsx](src/components/PortalCoverArt.tsx) 桌面卡匣封面，并将 [NotesReaderViewport.tsx](src/components/viewports/NotesReaderViewport.tsx) 长文阅读进度条改为 `rAF` + `ref` 直写，彻底消除手撕拖拽与长文滚动时的冗余重绘。
+  2. **首屏按需拆包、悬停静默预取与非阻塞字体加载**（[App.tsx](src/App.tsx)、[WorkspaceBoard.tsx](src/components/WorkspaceBoard.tsx)、[vite.config.ts](vite.config.ts)、[index.html](index.html)）：
+     - 通过 `React.lazy` + 悬停静默预取拆分管理平衡仪、活字印票台、五大光学视口与个人经历抽屉，并将 [ticketCanvas.ts](src/engines/ticketCanvas.ts) 改为点击下载时按需动态导入；
+     - 拆分稳定依赖 `vendor-react` / `vendor-icons`，首屏 JS 传输体积由 `381.91 kB`（gzip `125.42 kB`）降至 `218.71 kB`（gzip `70.45 kB`，降幅 **43.8%**，核心业务主包仅 `55.99 kB` / gzip `20.29 kB`）；
+     - 外部 Google Fonts 改为异步非阻塞加载并保留 `<noscript>` 降级，避免弱网环境阻塞首屏绘制；作品档案库图片补充 `decoding="async"` 与缩略图懒加载。
+  3. **清理历史死代码与僵尸 CSS（合计精简约 1,192 行）**：
+     - 删除 [designerProfile.ts](src/data/designerProfile.ts) 中已废弃的 `PROJECT_CASES` 及配套未使用类型（457 行）；
+     - 精准清除 [modules.css](src/styles/modules.css)（305 行）、[viewports.css](src/styles/viewports.css)（310 行）、[workbench.css](src/styles/workbench.css)（120 行）中的零引用僵尸规则，并将 `.ticket-drop-wrapper` 的 `will-change` 收束至运动态释放静止显存；生产 CSS 体积由 `142.85 kB` 缩减至 `132.52 kB`。
+
 ## [0.6.2] - 2026-12-09 11:37
 - **变更人**：UIUX-Xuyl
 - **变更内容**：

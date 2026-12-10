@@ -114,6 +114,7 @@ export const PortfolioViewport: React.FC<PortfolioViewportProps> = ({ onJumpToPr
               src={project.cover}
               alt={project.title}
               draggable={false}
+              decoding="async"
               className="pure-artwork-img is-photo-soft-in"
             />
           </div>
@@ -137,7 +138,13 @@ export const PortfolioViewport: React.FC<PortfolioViewportProps> = ({ onJumpToPr
                   onContextMenu={(e) => e.preventDefault()}
                   title={`${item.title}（${item.year}）`}
                 >
-                  <img src={item.cover} alt={item.title} draggable={false} />
+                  <img
+                    src={item.cover}
+                    alt={item.title}
+                    draggable={false}
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <span className="cat-strip-idx">0{idx + 1}</span>
                 </button>
               );

@@ -9,7 +9,7 @@ interface PortalCoverArtProps {
  * 首页五大核心入口卡匣专属原创矢量封面
  * 说明：每张大类入口卡拥有极高辨识度的平面构成视觉语言，远看像美术馆藏品卡带，近看直指其核心领域。
  */
-export const PortalCoverArt: React.FC<PortalCoverArtProps> = ({ deckId }) => {
+export const PortalCoverArt: React.FC<PortalCoverArtProps> = React.memo(({ deckId }) => {
   switch (deckId) {
     /* 01 作品档案库：瑞士排印 × 胶片取景框 */
     case 'portfolio':
@@ -162,4 +162,4 @@ export const PortalCoverArt: React.FC<PortalCoverArtProps> = ({ deckId }) => {
         </svg>
       );
   }
-};
+});

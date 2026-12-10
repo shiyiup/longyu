@@ -1,7 +1,36 @@
-import React from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Eye, Grid3X3, Shuffle, Volume2, VolumeX } from 'lucide-react';
 import { THEME_MODES, ThemeMode } from '../data/designerProfile';
 import { soundEngine } from '../engines/soundEngine';
+
+/** 自适应平滑伸缩文字组件：当开关文案长短变化时，实时测量像素宽并平滑过渡 */
+const SmoothPaddleLabel: React.FC<{ text: string }> = ({ text }) => {
+  const textRef = useRef<HTMLSpanElement | null>(null);
+  const [width, setWidth] = useState<number | undefined>(undefined);
+
+  useLayoutEffect(() => {
+    if (textRef.current) {
+      setWidth(Math.ceil(textRef.current.getBoundingClientRect().width));
+    }
+  }, [text]);
+
+  useEffect(() => {
+    if (!document.fonts?.ready) return;
+    void document.fonts.ready.then(() => {
+      if (textRef.current) {
+        setWidth(Math.ceil(textRef.current.getBoundingClientRect().width));
+      }
+    });
+  }, [text]);
+
+  return (
+    <span className="paddle-label-clip" style={width !== undefined ? { width: `${width}px` } : undefined}>
+      <span ref={textRef} className="paddle-label-text">
+        {text}
+      </span>
+    </span>
+  );
+};
 
 interface ControlDeckProps {
   theme: ThemeMode;
@@ -138,7 +167,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
         </div>
       </div>
 
-      {/* 区域三：光学透视镜与机械音效拨片开关 */}
+      {/* 区域三：光学透视镜与机械音效拨片开关（文案切换时宽度平滑伸缩无突兀跳动） */}
       <div className="deck-module deck-switches-module">
         <button
           type="button"
@@ -149,7 +178,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
           }}
         >
           <Eye size={15} />
-          <span>{loupeEnabled ? '透视镜 · 开' : '职业透视镜'}</span>
+          <SmoothPaddleLabel text={loupeEnabled ? '透视镜 · 开' : '职业透视镜'} />
         </button>
 
         <button
@@ -158,7 +187,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
           onClick={onToggleSound}
         >
           {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
-          <span>{soundEnabled ? '机械音效 · 开' : '音效静音'}</span>
+          <SmoothPaddleLabel text={soundEnabled ? '机械音效 · 开' : '音效静音'} />
         </button>
       </div>
 

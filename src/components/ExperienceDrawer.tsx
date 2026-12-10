@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Camera, ChevronRight, Coffee, Eye, EyeOff, Sparkles, Tag, X } from 'lucide-react';
 import { DESIGNER_PROFILE, EXPERIENCE_TIMELINE } from '../data/designerProfile';
 import { soundEngine } from '../engines/soundEngine';
+import { useBodyScrollLock } from '../utils/useBodyScrollLock';
 
 interface ExperienceDrawerProps {
   open: boolean;
@@ -118,6 +119,9 @@ export const ExperienceDrawer: React.FC<ExperienceDrawerProps> = ({
   const rafRef = useRef<number | null>(null);
   const isClosingRef = useRef(false);
   const sheetDragRef = useRef<{ pointerId: number; startY: number } | null>(null);
+
+  // 个人经历抽屉开启期间彻底锁定背景页面滚动（含滚动条宽度补偿防止页面抖动）
+  useBodyScrollLock(mounted);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 880px)');
