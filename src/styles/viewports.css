@@ -50,10 +50,11 @@
 }
 
 /* =========================
-   视口 01：作品档案库（紧致恒定高度 × 大屏零底白 × 顶部分类固定 × 下方主展台独立滚槽）
+   视口 01：作品档案库（大屏适应内容零滚动条、零跳动 × 小屏超 90vh 自动内部滚槽）
    ========================= */
 .inspector-shell.viewport-type-portfolio {
-  height: min(86vh, 692px);
+  height: auto;
+  max-height: 90vh;
 }
 
 .inspector-shell.viewport-type-portfolio .viewport-body {
@@ -89,10 +90,15 @@
   align-content: start;
 }
 
+/* 锁定桌面端左右主列统一自然基线高度（覆盖全部 46 件作品），大屏零滚动条且切换零跳动 */
+.vp-portfolio .inspector-visual-col {
+  min-height: 500px;
+}
+
 .vp-portfolio .inspector-content-col {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  min-height: 500px;
 }
 
 .vp-portfolio .inspector-cta {
@@ -281,10 +287,11 @@
 }
 
 /* =========================
-   视口 02：AI 实验室（恒定高度防跳动 × 暗夜极客终端视口 × 下方主双栏独立滚槽）
+   视口 02：AI 实验室（大屏适应内容零滚动条、切换零跳动 × 小屏超 90vh 自动内部滚槽）
    ========================= */
 .inspector-shell.viewport-type-ailab {
-  height: min(86vh, 656px);
+  height: auto;
+  max-height: 90vh;
   background: #0b111c;
   color: #e6eefb;
   border-color: #294061;
@@ -441,7 +448,7 @@
   text-overflow: ellipsis;
 }
 
-/* AI 实验室主双栏：固定外壳内独立平滑滚槽，切换 9 个项目窗口高度 0px 跳动 */
+/* AI 实验室主双栏：大屏按最饱满项目自然舒展零滚动条，小屏超 90vh 时独立滚槽平滑接管 */
 .lab-showcase-grid {
   flex: 1;
   min-height: 0;
@@ -454,8 +461,14 @@
   display: grid;
   grid-template-columns: 1.25fr 1fr;
   gap: 20px;
-  align-items: start;
+  align-items: stretch;
   align-content: start;
+}
+
+.lab-screen-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .lab-showcase-grid::-webkit-scrollbar {
@@ -572,10 +585,16 @@
   transform: scale(1.02);
 }
 
+/* 桌面端以全部 9 个项目中最高自然内容高度（424px）作统一基线，切换零跳动且大屏零滚动条 */
 .lab-info-col {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-height: 424px;
+}
+
+.lab-info-col .lab-active-panel {
+  margin-top: auto;
 }
 
 .lab-info-meta {
@@ -3305,6 +3324,12 @@
   .adv-orbit-track {
     width: 100%;
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vp-portfolio .inspector-visual-col,
+  .vp-portfolio .inspector-content-col,
+  .lab-info-col {
+    min-height: 0;
   }
 
   .lab-screen-col,
